@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 
 export default function ProductGallery({ images, name }) {
-  const list = images.length ? images : ["/products/placeholder.svg"];
+  const list = images.length ? images : ["/products/prducts.jpg"];
   const [active, setActive] = useState(0);
   const current = list[active] || list[0];
 

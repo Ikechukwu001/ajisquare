@@ -30,7 +30,7 @@ export default function Hero() {
               fill
               priority
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             // Shown until a real hero image is added in site.js
