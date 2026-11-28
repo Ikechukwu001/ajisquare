@@ -38,40 +38,6 @@ export default function Footer() {
 
   return (
     <footer className="mt-16 overflow-hidden bg-[#f6f3ed] text-[#292721] sm:mt-24">
-      {/* Closing editorial statement */}
-      <div className="border-b border-[#292721]/10">
-        <Container className="py-14 text-center sm:py-20 md:py-24">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#9b7a48] sm:text-[11px] sm:tracking-[0.35em]">
-            A considered way to dress
-          </span>
-
-          <h2 className="mx-auto mt-5 max-w-3xl font-serif text-3xl font-normal leading-[1.15] tracking-[-0.03em] sm:text-5xl md:text-6xl">
-            Style is a language.
-            <br />
-            <span className="italic text-[#9b7a48]">
-              Make yours unforgettable.
-            </span>
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#777168]">
-            Discover thoughtfully selected pieces that make every moment
-            feel a little more extraordinary.
-          </p>
-
-          <Link
-            href="/marketplace"
-            className="group mt-8 inline-flex max-w-full items-center justify-center gap-3 border border-[#292721] px-6 py-3.5 text-[10px] uppercase tracking-[0.18em] transition-all duration-300 hover:border-[#9b7a48] hover:bg-[#292721] hover:text-white sm:px-7 sm:text-[11px] sm:tracking-[0.2em]"
-          >
-            Explore the collection
-            <ArrowRight
-              size={15}
-              strokeWidth={1.4}
-              className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </Link>
-        </Container>
-      </div>
-
       {/* Main footer: stacked on phones, two columns on tablets, three on desktop */}
       <Container className="grid gap-12 py-12 sm:py-16 md:grid-cols-2 md:gap-x-10 lg:grid-cols-12">
         {/* Brand identity */}
