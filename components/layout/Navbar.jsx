@@ -70,7 +70,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-[#faf9f6] text-[#24221f]">
       {/* Announcement: wraps on narrow screens instead of being cut off */}
       <div className="flex min-h-8 items-center justify-center bg-[#24221f] px-4 py-1.5 text-center text-[10px] leading-snug tracking-[0.12em] text-[#f7f3eb] text-balance sm:text-[11px] sm:tracking-[0.2em]">
-        A NEW EXPRESSION OF EVERYDAY LUXURY
+        CONNECTING YOU TO THE GLOBAL MARKET.
       </div>
 
       <Container>
@@ -112,7 +112,7 @@ export default function Navbar() {
               {siteConfig.name}
             </span>
             <span className="mt-1 whitespace-nowrap text-[8px] uppercase tracking-[0.2em] text-[#9a7945] sm:text-[9px] sm:tracking-[0.3em]">
-              The Art of Dressing
+              The Bridge to Global Fashion MarketPlace
             </span>
           </Link>
 
@@ -213,7 +213,7 @@ export default function Navbar() {
                 </Link>
 
                 <p className="pb-3 pt-5 text-[10px] uppercase tracking-[0.24em] text-[#9a7945]">
-                  Dress with intention.
+                  {siteConfig.name}
                 </p>
               </div>
             </Container>
