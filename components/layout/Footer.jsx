@@ -218,10 +218,6 @@ export default function Footer() {
             <p className="text-[11px] tracking-wide text-[#777168]">
               © {currentYear} {siteConfig.name}. All rights reserved.
             </p>
-
-            <p className="font-serif text-sm italic text-[#9b7a48]">
-              Wear what feels like you.
-            </p>
           </div>
         </Container>
       </div>
