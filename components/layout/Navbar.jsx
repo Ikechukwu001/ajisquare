@@ -112,7 +112,7 @@ export default function Navbar() {
               {siteConfig.name}
             </span>
             <span className="mt-1 whitespace-nowrap text-[8px] uppercase tracking-[0.2em] text-[#9a7945] sm:text-[9px] sm:tracking-[0.3em]">
-              The Bridge to Global Fashion MarketPlace
+              International Procurement
             </span>
           </Link>
 
