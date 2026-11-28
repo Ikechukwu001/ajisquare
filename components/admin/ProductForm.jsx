@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { getOffers } from "@/lib/utils/product";
 
 const inputClass = (error) =>
   `w-full border bg-white px-3 py-2.5 text-sm outline-none focus:border-foreground ${
@@ -23,20 +24,27 @@ function Field({ id, label, hint, error, children }) {
 
 export default function ProductForm({ mode, productId, initial, categories }) {
   const router = useRouter();
+  const offers = getOffers(initial || {});
 
   const [values, setValues] = useState({
     name: initial?.name ?? "",
     description: initial?.description ?? "",
-    price: initial?.price ?? "",
-    priceUsd: initial?.priceUsd ?? "",
-    availabilityType: initial?.availabilityType ?? "in_stock",
+    // In stock option
+    stockEnabled: initial ? offers.stock.enabled : true,
+    price: offers.stock.enabled ? (offers.stock.price ?? "") : "",
+    priceUsd: offers.stock.enabled ? (offers.stock.priceUsd ?? "") : "",
+    stock: offers.stock.enabled ? offers.stock.quantity : 0,
+    // Pre-order option
+    preorderEnabled: initial ? offers.preorder.enabled : false,
+    preorderPrice: offers.preorder.price ?? "",
+    preorderPriceUsd: offers.preorder.priceUsd ?? "",
+    preorderQty: offers.preorder.quantity ?? "",
     minOrderQty: initial?.minOrderQty ?? 1,
     image: initial?.image ?? "",
     images: (initial?.images ?? []).join("\n"),
     categoryId: initial?.categoryId ?? categories[0]?.id ?? "",
     sizes: (initial?.sizes ?? []).join(", "),
     colors: (initial?.colors ?? []).join(", "),
-    stock: initial?.stock ?? 0,
     featured: initial?.featured ?? false,
     available: initial?.available ?? true,
   });
@@ -45,11 +53,12 @@ export default function ProductForm({ mode, productId, initial, categories }) {
   const [saving, setSaving] = useState(false);
   const [failedPreview, setFailedPreview] = useState("");
 
-  const preorder = values.availabilityType === "preorder";
-
   function setField(name, value) {
     setValues((v) => ({ ...v, [name]: value }));
     if (errors[name]) setErrors((e) => ({ ...e, [name]: undefined }));
+    if ((name === "stockEnabled" || name === "preorderEnabled") && errors.options) {
+      setErrors((e) => ({ ...e, options: undefined }));
+    }
   }
 
   const aria = (name, hasHint) => ({
@@ -93,6 +102,7 @@ export default function ProductForm({ mode, productId, initial, categories }) {
 
   const showPreview = values.image.trim().startsWith("/");
   const previewFailed = failedPreview === values.image;
+  const cardClass = (on) => `border p-5 ${on ? "border-foreground bg-white" : "border-border bg-white/60"}`;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
@@ -118,55 +128,131 @@ export default function ProductForm({ mode, productId, initial, categories }) {
         />
       </Field>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="price" label="Price in Naira (₦)" hint="What the customer pays. Whole naira, e.g. 45000" error={errors.price}>
-          <input
-            id="price"
-            type="text"
-            inputMode="numeric"
-            value={values.price}
-            onChange={(e) => setField("price", e.target.value)}
-            className={inputClass(errors.price)}
-            {...aria("price", true)}
-          />
-        </Field>
+      {/* How this product can be bought */}
+      <div id="options" tabIndex={-1} className="space-y-4">
+        <div>
+          <h2 className="font-serif text-xl">How can customers buy this?</h2>
+          <p className="mt-1 text-xs text-muted">
+            Turn on one or both. Each option has its own price and its own quantity.
+          </p>
+          {errors.options && <p role="alert" className="mt-2 text-sm text-red-600">{errors.options}</p>}
+        </div>
 
-        <Field id="priceUsd" label="Price in USD ($)" hint="Shown for reference. e.g. 25 or 25.50. Leave blank to hide." error={errors.priceUsd}>
-          <input
-            id="priceUsd"
-            type="text"
-            inputMode="decimal"
-            value={values.priceUsd}
-            onChange={(e) => setField("priceUsd", e.target.value)}
-            className={inputClass(errors.priceUsd)}
-            {...aria("priceUsd", true)}
-          />
-        </Field>
-      </div>
+        {/* In stock */}
+        <section className={cardClass(values.stockEnabled)}>
+          <label className="flex items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={values.stockEnabled}
+              onChange={(e) => setField("stockEnabled", e.target.checked)}
+              className="h-4 w-4"
+            />
+            In stock: we have it ready to ship
+          </label>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field
-          id="availabilityType"
-          label="Availability"
-          hint="Pre-order items are procured after payment and are never out of stock."
-          error={errors.availabilityType}
-        >
-          <select
-            id="availabilityType"
-            value={values.availabilityType}
-            onChange={(e) => setField("availabilityType", e.target.value)}
-            className={inputClass(errors.availabilityType)}
-            {...aria("availabilityType", true)}
-          >
-            <option value="in_stock">In stock</option>
-            <option value="preorder">Pre-order</option>
-          </select>
-        </Field>
+          {values.stockEnabled && (
+            <div className="mt-5 grid gap-5 sm:grid-cols-3">
+              <Field id="price" label="Price in Naira (₦)" hint="e.g. 45000" error={errors.price}>
+                <input
+                  id="price"
+                  type="text"
+                  inputMode="numeric"
+                  value={values.price}
+                  onChange={(e) => setField("price", e.target.value)}
+                  className={inputClass(errors.price)}
+                  {...aria("price", true)}
+                />
+              </Field>
+
+              <Field id="priceUsd" label="Price in USD ($)" hint="Optional, for reference" error={errors.priceUsd}>
+                <input
+                  id="priceUsd"
+                  type="text"
+                  inputMode="decimal"
+                  value={values.priceUsd}
+                  onChange={(e) => setField("priceUsd", e.target.value)}
+                  className={inputClass(errors.priceUsd)}
+                  {...aria("priceUsd", true)}
+                />
+              </Field>
+
+              <Field id="stock" label="Quantity in stock" hint="Across all sizes and colors" error={errors.stock}>
+                <input
+                  id="stock"
+                  type="text"
+                  inputMode="numeric"
+                  value={values.stock}
+                  onChange={(e) => setField("stock", e.target.value)}
+                  className={inputClass(errors.stock)}
+                  {...aria("stock", true)}
+                />
+              </Field>
+            </div>
+          )}
+        </section>
+
+        {/* Pre-order */}
+        <section className={cardClass(values.preorderEnabled)}>
+          <label className="flex items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={values.preorderEnabled}
+              onChange={(e) => setField("preorderEnabled", e.target.checked)}
+              className="h-4 w-4"
+            />
+            Pre-order: we source it after the customer pays
+          </label>
+
+          {values.preorderEnabled && (
+            <div className="mt-5 grid gap-5 sm:grid-cols-3">
+              <Field id="preorderPrice" label="Pre-order price in Naira (₦)" hint="e.g. 38000" error={errors.preorderPrice}>
+                <input
+                  id="preorderPrice"
+                  type="text"
+                  inputMode="numeric"
+                  value={values.preorderPrice}
+                  onChange={(e) => setField("preorderPrice", e.target.value)}
+                  className={inputClass(errors.preorderPrice)}
+                  {...aria("preorderPrice", true)}
+                />
+              </Field>
+
+              <Field id="preorderPriceUsd" label="Pre-order price in USD ($)" hint="Optional, for reference" error={errors.preorderPriceUsd}>
+                <input
+                  id="preorderPriceUsd"
+                  type="text"
+                  inputMode="decimal"
+                  value={values.preorderPriceUsd}
+                  onChange={(e) => setField("preorderPriceUsd", e.target.value)}
+                  className={inputClass(errors.preorderPriceUsd)}
+                  {...aria("preorderPriceUsd", true)}
+                />
+              </Field>
+
+              <Field
+                id="preorderQty"
+                label="Pre-order quantity"
+                hint="How many pre-orders you'll accept. Leave blank for no limit."
+                error={errors.preorderQty}
+              >
+                <input
+                  id="preorderQty"
+                  type="text"
+                  inputMode="numeric"
+                  value={values.preorderQty}
+                  onChange={(e) => setField("preorderQty", e.target.value)}
+                  className={inputClass(errors.preorderQty)}
+                  {...aria("preorderQty", true)}
+                />
+              </Field>
+            </div>
+          )}
+        </section>
 
         <Field
           id="minOrderQty"
           label="Minimum order quantity"
-          hint="Use 1 if there is no minimum."
+          hint="Applies to both options. Use 1 if there is no minimum."
           error={errors.minOrderQty}
         >
           <input
@@ -175,28 +261,11 @@ export default function ProductForm({ mode, productId, initial, categories }) {
             inputMode="numeric"
             value={values.minOrderQty}
             onChange={(e) => setField("minOrderQty", e.target.value)}
-            className={inputClass(errors.minOrderQty)}
+            className={`${inputClass(errors.minOrderQty)} sm:max-w-[200px]`}
             {...aria("minOrderQty", true)}
           />
         </Field>
       </div>
-
-      <Field
-        id="stock"
-        label="Stock quantity"
-        hint={preorder ? "Not used for pre-order items. Leave as 0." : "Total across all sizes and colors"}
-        error={errors.stock}
-      >
-        <input
-          id="stock"
-          type="text"
-          inputMode="numeric"
-          value={values.stock}
-          onChange={(e) => setField("stock", e.target.value)}
-          className={inputClass(errors.stock)}
-          {...aria("stock", true)}
-        />
-      </Field>
 
       <Field id="categoryId" label="Category" error={errors.categoryId}>
         <select

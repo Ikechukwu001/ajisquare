@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createBulkRequest } from "@/lib/server/bulkRequests";
 import { errorResponse } from "@/lib/server/adminCatalog";
+import { notifyBulkRequest } from "@/lib/server/notifications";
 
 export async function POST(request) {
   let body;
@@ -17,6 +18,7 @@ export async function POST(request) {
 
   try {
     const reference = await createBulkRequest(body);
+    await notifyBulkRequest(reference);
     return NextResponse.json({ reference }, { status: 201 });
   } catch (err) {
     return errorResponse(err);

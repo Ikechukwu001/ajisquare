@@ -1,13 +1,10 @@
-// Adds or updates the products in scripts/products.json.
+// Adds or updates the products in scripts/products.json and removes the old starter samples.
 //
 //   node --env-file=.env.local scripts/import-products.mjs --dry-run   (shows what would happen, writes nothing)
-//   node --env-file=.env.local scripts/import-products.mjs             (does it)
+//   node --env-file=.env.local scripts/import-products.mjs
 //
-// Safe to run again after you add photos or change the list:
-// - New products are created.
-// - Products that you have not edited in the admin are updated from the file.
-// - Products you HAVE edited in the admin are never overwritten.
-// - Photos that are not in public/products yet use a placeholder until you add them and run this again.
+// Safe to run again. A product is only updated from the file while nobody has changed it in the admin
+// (or sold it). Anything the owner edits or adds herself is never overwritten or deleted.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -19,28 +16,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, "..", "public");
 const PLACEHOLDER = "/products/placeholder.svg";
 const dryRun = process.argv.includes("--dry-run");
-
-/* ---------- helpers ---------- */
-
 const IMAGE_PATTERN = /^\/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp|avif|gif|svg)$/i;
 
-function slugify(text) {
-  return String(text)
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
+const slugify = (text) =>
+  String(text).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
-function fileExists(imagePath) {
-  if (!imagePath || !IMAGE_PATTERN.test(imagePath) || imagePath.includes("..")) return false;
-  return existsSync(path.join(publicDir, ...imagePath.split("/").filter(Boolean)));
-}
+const fileExists = (p) =>
+  Boolean(p) && IMAGE_PATTERN.test(p) && !p.includes("..") && existsSync(path.join(publicDir, ...p.split("/").filter(Boolean)));
 
 const isWhole = (n, min = 0) => Number.isInteger(n) && n >= min;
 const isList = (v) => Array.isArray(v) && v.every((x) => typeof x === "string" && x.trim() !== "");
+const offerOk = (o, unlimitedAllowed) =>
+  o &&
+  isWhole(o.price, 1) &&
+  (o.priceUsd == null || (typeof o.priceUsd === "number" && o.priceUsd > 0)) &&
+  (unlimitedAllowed && o.quantity == null ? true : isWhole(o.quantity, 0));
 
 /* ---------- read and check the file ---------- */
 
@@ -56,13 +46,10 @@ const categories = Array.isArray(data.categories) ? data.categories : [];
 const products = Array.isArray(data.products) ? data.products : [];
 const problems = [];
 
-const categoryIds = new Set();
+const categoryIds = new Set(categories.map((c) => c?.id));
 categories.forEach((c, i) => {
-  const label = `Category #${i + 1} (${c?.name || "no name"})`;
-  if (!c?.id || !/^[a-z0-9-]+$/.test(c.id)) problems.push(`${label}: "id" must be lowercase letters, numbers, and dashes.`);
-  if (!c?.name || c.name.trim().length < 2) problems.push(`${label}: "name" is required.`);
-  if (categoryIds.has(c?.id)) problems.push(`${label}: duplicate id "${c.id}".`);
-  categoryIds.add(c?.id);
+  if (!c?.id || !/^[a-z0-9-]+$/.test(c.id)) problems.push(`Category #${i + 1}: "id" must be lowercase letters, numbers, and dashes.`);
+  if (!c?.name || c.name.trim().length < 2) problems.push(`Category #${i + 1}: "name" is required.`);
 });
 
 const slugs = new Set();
@@ -70,17 +57,14 @@ products.forEach((p, i) => {
   const label = `Product #${i + 1} (${p?.name || "no name"})`;
   const slug = p?.slug || slugify(p?.name || "");
   if (!p?.name || p.name.trim().length < 2) problems.push(`${label}: "name" is required.`);
-  if (!slug) problems.push(`${label}: could not make a link from the name.`);
-  if (slugs.has(slug)) problems.push(`${label}: another product has the same link "${slug}". Change the name.`);
+  if (!slug || slugs.has(slug)) problems.push(`${label}: needs a unique name.`);
   slugs.add(slug);
   if (!categoryIds.has(p?.category)) problems.push(`${label}: category "${p?.category}" is not in the categories list.`);
-  if (!isWhole(p?.price, 1)) problems.push(`${label}: "price" must be a whole number of naira.`);
-  if (p?.priceUsd != null && !(typeof p.priceUsd === "number" && p.priceUsd > 0)) problems.push(`${label}: "priceUsd" must be a number or left out.`);
-  if (!["in_stock", "preorder"].includes(p?.availabilityType)) problems.push(`${label}: "availabilityType" must be "in_stock" or "preorder".`);
-  if (!isWhole(p?.stock, 0)) problems.push(`${label}: "stock" must be a whole number (0 or more).`);
+  if (!p?.inStock && !p?.preorder) problems.push(`${label}: needs "inStock", "preorder", or both.`);
+  if (p?.inStock && !offerOk(p.inStock, false)) problems.push(`${label}: "inStock" needs a whole-naira price and a whole quantity.`);
+  if (p?.preorder && !offerOk(p.preorder, true)) problems.push(`${label}: "preorder" needs a whole-naira price (quantity can be null for no limit).`);
   if (!isWhole(p?.minOrderQty, 1) || p.minOrderQty > 99) problems.push(`${label}: "minOrderQty" must be 1 to 99.`);
-  if (!isList(p?.colors ?? [])) problems.push(`${label}: "colors" must be a list of words.`);
-  if (!isList(p?.sizes ?? [])) problems.push(`${label}: "sizes" must be a list of words.`);
+  if (!isList(p?.colors ?? []) || !isList(p?.sizes ?? [])) problems.push(`${label}: "colors" and "sizes" must be lists of words.`);
   if (!IMAGE_PATTERN.test(p?.image || "")) problems.push(`${label}: "image" must look like /products/name.jpg`);
 });
 
@@ -95,7 +79,6 @@ if (problems.length) {
 const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
 const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
-
 if (!projectId || !clientEmail || !privateKey) {
   console.error("Missing Firebase Admin variables. Run with: node --env-file=.env.local scripts/import-products.mjs");
   process.exit(1);
@@ -104,89 +87,118 @@ if (!projectId || !clientEmail || !privateKey) {
 initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
 const db = getFirestore();
 
-/* ---------- do the work ---------- */
-
-const existingCategories = new Set((await db.collection("categories").get()).docs.map((d) => d.id));
-const missingImages = [];
-let categoriesCreated = 0;
-let created = 0;
-let updated = 0;
-let skipped = 0;
-let imagesFound = 0;
+const existingProducts = new Map((await db.collection("products").get()).docs.map((d) => [d.id, d]));
+const existingCategories = new Map((await db.collection("categories").get()).docs.map((d) => [d.id, d]));
 
 const batch = db.batch();
 const now = Timestamp.now();
+const missingImages = new Set();
+const stats = { created: 0, updated: 0, skipped: 0, removedProducts: 0, removedCategories: 0, categoriesCreated: 0 };
+
+/* ---------- categories ---------- */
 
 for (const c of categories) {
   if (existingCategories.has(c.id)) continue;
-  categoriesCreated++;
+  stats.categoriesCreated++;
   const image = c.image && fileExists(c.image) ? c.image : PLACEHOLDER;
-  if (c.image && image === PLACEHOLDER) missingImages.push(c.image);
-  // Categories created here are permanent: the sample cleanup script never deletes them
-  if (!dryRun) {
-    batch.set(db.collection("categories").doc(c.id), { name: c.name.trim(), slug: c.id, order: c.order ?? 0, image });
-  }
+  if (!dryRun) batch.set(db.collection("categories").doc(c.id), { name: c.name.trim(), slug: c.id, order: c.order ?? 0, image });
 }
 
+/* ---------- products ---------- */
+
+const keepIds = new Set();
 for (const p of products) {
   const id = p.slug || slugify(p.name);
-  const ref = db.collection("products").doc(id);
-  const snap = await ref.get();
+  keepIds.add(id);
 
-  // A product you have edited in the admin belongs to you now
-  if (snap.exists && snap.data().isSample !== true) {
-    skipped++;
-    console.log(`  skipped   ${p.name} (already edited in the admin)`);
-    continue;
+  const existing = existingProducts.get(id);
+  if (existing) {
+    const d = existing.data();
+    // Untouched = created by this script and not changed since (an admin edit or a sale changes updatedAt)
+    const untouched = d.importedAt && d.updatedAt && d.importedAt.isEqual(d.updatedAt);
+    if (!untouched) {
+      stats.skipped++;
+      console.log(`  skipped   ${p.name} (changed in the admin or already sold)`);
+      continue;
+    }
   }
 
   const hasImage = fileExists(p.image);
-  if (hasImage) imagesFound++;
-  else missingImages.push(p.image);
+  if (!hasImage) missingImages.add(p.image);
 
-  const extra = (p.images || []).filter((img) => fileExists(img));
-
+  const s = p.inStock;
+  const o = p.preorder;
   const doc = {
     name: p.name.trim(),
     slug: id,
     description: (p.description || "").trim(),
-    price: p.price,
-    priceUsd: p.priceUsd ?? null,
-    availabilityType: p.availabilityType,
+    // Main option first, so everything that reads the older fields keeps working
+    price: s ? s.price : o.price,
+    priceUsd: (s ? s.priceUsd : o.priceUsd) ?? null,
+    availabilityType: s ? "in_stock" : "preorder",
+    stockEnabled: Boolean(s),
+    stock: s ? s.quantity : 0,
+    preorderEnabled: Boolean(o),
+    preorderPrice: o ? o.price : null,
+    preorderPriceUsd: o ? (o.priceUsd ?? null) : null,
+    preorderQty: o ? (o.quantity ?? null) : null,
     minOrderQty: p.minOrderQty,
     image: hasImage ? p.image : PLACEHOLDER,
-    images: extra,
+    images: (p.images || []).filter(fileExists),
     categoryId: p.category,
     sizes: p.sizes || [],
     colors: p.colors || [],
-    stock: p.availabilityType === "preorder" ? 0 : p.stock,
     featured: Boolean(p.featured),
     available: p.available !== false,
-    // Marks it as an untouched starter product. Editing it in the admin removes this mark.
-    isSample: true,
-    createdAt: snap.exists ? snap.data().createdAt ?? now : now,
+    createdAt: existing ? existing.data().createdAt ?? now : now,
     updatedAt: now,
+    importedAt: now,
   };
 
-  if (snap.exists) {
-    updated++;
+  if (existing) {
+    stats.updated++;
     console.log(`  updated   ${p.name}`);
   } else {
-    created++;
+    stats.created++;
     console.log(`  created   ${p.name}`);
   }
-  if (!dryRun) batch.set(ref, doc);
+  if (!dryRun) batch.set(db.collection("products").doc(id), doc);
+}
+
+/* ---------- remove the old starter samples (only ones nobody has touched) ---------- */
+
+for (const [id, d] of existingProducts) {
+  if (!keepIds.has(id) && d.data().isSample === true) {
+    stats.removedProducts++;
+    console.log(`  removed   ${d.data().name} (old sample)`);
+    if (!dryRun) batch.delete(d.ref);
+  }
+}
+for (const [id, d] of existingCategories) {
+  if (!categoryIds.has(id) && d.data().isSample === true) {
+    stats.removedCategories++;
+    console.log(`  removed   category ${d.data().name} (old sample)`);
+    if (!dryRun) batch.delete(d.ref);
+  }
 }
 
 if (!dryRun) await batch.commit();
 
-console.log("\n" + (dryRun ? "DRY RUN, nothing was written.\n" : "Done.\n"));
-console.log(`Categories created: ${categoriesCreated} (${categories.length - categoriesCreated} already existed)`);
-console.log(`Products: ${created} created, ${updated} updated, ${skipped} skipped`);
-console.log(`Photos found: ${imagesFound} of ${products.length}`);
+/* ---------- summary ---------- */
 
-const uniqueMissing = [...new Set(missingImages)];
-if (uniqueMissing.length) {
-  console.log("\nAdd these photo files to the public folder, then run the script again:");
-  uniqueMissing.forEach((m) => console.log("  public" + m));
+console.log("\n" + (dryRun ? "DRY RUN, nothing was written.\n" : "Done.\n"));
+console.log(`Products: ${stats.created} created, ${stats.updated} updated, ${stats.skipped} skipped, ${stats.removedProducts} old samples removed`);
+console.log(`Categories: ${stats.categoriesCreated} created, ${stats.removedCategories} old samples removed`);
+
+const leftovers = [...existingProducts]
+  .filter(([id, d]) => !keepIds.has(id) && d.data().isSample !== true)
+  .map(([, d]) => d.data().name);
+if (leftovers.length) {
+  console.log("\nThese other products are still in your shop (not from this file). Delete any test ones in the admin:");
+  leftovers.forEach((n) => console.log("  - " + n));
+}
+
+if (missingImages.size) {
+  console.log("\nAdd these photo files to the public folder:");
+  [...missingImages].forEach((m) => console.log("  public" + m));
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isValidWebhookSignature } from "@/lib/server/paystack";
 import { PaymentError, verifyAndApplyPayment } from "@/lib/server/payments";
+import { notifyOrderPaid } from "@/lib/server/notifications";
 
 export async function POST(request) {
   // The signature is calculated over the raw body, so read it as text first
@@ -25,7 +26,12 @@ export async function POST(request) {
 
   try {
     // Verified again with Paystack, and safe to receive more than once
-    await verifyAndApplyPayment(event?.data?.reference);
+    const result = await verifyAndApplyPayment(event?.data?.reference);
+
+    if (result.status === "success" && result.purpose === "items") {
+      await notifyOrderPaid(result.orderReference);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     // A reference we never created (another payment on the same Paystack account) is not an error

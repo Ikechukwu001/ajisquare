@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { paymentErrorResponse, verifyAndApplyPayment } from "@/lib/server/payments";
+import { notifyOrderPaid } from "@/lib/server/notifications";
 
 export async function POST(request) {
   let body;
@@ -13,6 +14,12 @@ export async function POST(request) {
 
   try {
     const result = await verifyAndApplyPayment(reference);
+
+    // Emails go out once the items payment is confirmed. A failed email never affects the payment.
+    if (result.status === "success" && result.purpose === "items") {
+      await notifyOrderPaid(result.orderReference);
+    }
+
     return NextResponse.json({
       status: result.status,
       orderReference: result.orderReference,

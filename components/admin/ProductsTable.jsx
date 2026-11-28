@@ -7,12 +7,12 @@ import { Search } from "lucide-react";
 import DeleteProductButton from "@/components/admin/DeleteProductButton";
 import { formatNaira, formatUsd } from "@/lib/utils/format";
 import { stockStatus } from "@/lib/utils/inventory";
-import { getMinQty, isPreorder } from "@/lib/utils/product";
+import { getMinQty, getOffers } from "@/lib/utils/product";
 
 const STATUS_FILTERS = [
   { value: "all", label: "All products" },
-  { value: "in_stock", label: "In stock" },
-  { value: "preorder", label: "Pre-order" },
+  { value: "in_stock", label: "Sold in stock" },
+  { value: "preorder", label: "Open for pre-order" },
   { value: "low", label: "Low or out of stock" },
   { value: "hidden", label: "Hidden from the shop" },
 ];
@@ -20,12 +20,37 @@ const STATUS_FILTERS = [
 const selectClass =
   "border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-foreground";
 
-function StockBadge({ product }) {
-  if (isPreorder(product)) return <span className="text-accent">Pre-order</span>;
-  const status = stockStatus(product.stock);
-  if (status === "out") return <span className="text-red-600">Out of stock</span>;
-  if (status === "low") return <span className="text-accent">Low ({product.stock})</span>;
-  return <span>{product.stock}</span>;
+function Price({ label, offer }) {
+  if (offer.price == null) return null;
+  return (
+    <p>
+      <span className="text-xs text-muted">{label} </span>
+      {formatNaira(offer.price)}
+      {offer.priceUsd != null && <span className="text-xs text-muted"> ({formatUsd(offer.priceUsd)})</span>}
+    </p>
+  );
+}
+
+function Quantities({ offers }) {
+  return (
+    <div className="space-y-0.5">
+      {offers.stock.enabled &&
+        (() => {
+          const status = stockStatus(offers.stock.quantity);
+          if (status === "out") return <p className="text-red-600">Stock: out</p>;
+          if (status === "low") return <p className="text-accent">Stock: {offers.stock.quantity} (low)</p>;
+          return <p>Stock: {offers.stock.quantity}</p>;
+        })()}
+      {offers.preorder.enabled &&
+        (offers.preorder.quantity == null ? (
+          <p className="text-accent">Pre-order: no limit</p>
+        ) : offers.preorder.quantity === 0 ? (
+          <p className="text-red-600">Pre-order: full</p>
+        ) : (
+          <p className="text-accent">Pre-order: {offers.preorder.quantity} left</p>
+        ))}
+    </div>
+  );
 }
 
 export default function ProductsTable({ products, categories }) {
@@ -41,9 +66,10 @@ export default function ProductsTable({ products, categories }) {
     return products.filter((p) => {
       if (category !== "all" && p.categoryId !== category) return false;
 
-      if (status === "in_stock" && (isPreorder(p) || (Number(p.stock) || 0) <= 0)) return false;
-      if (status === "preorder" && !isPreorder(p)) return false;
-      if (status === "low" && (isPreorder(p) || stockStatus(p.stock) === "ok")) return false;
+      const offers = getOffers(p);
+      if (status === "in_stock" && !(offers.stock.enabled && offers.stock.quantity > 0)) return false;
+      if (status === "preorder" && !(offers.preorder.enabled && offers.preorder.quantity !== 0)) return false;
+      if (status === "low" && !(offers.stock.enabled && stockStatus(offers.stock.quantity) !== "ok")) return false;
       if (status === "hidden" && p.available !== false) return false;
 
       if (!q) return true;
@@ -90,13 +116,13 @@ export default function ProductsTable({ products, categories }) {
         <p className="py-12 text-center text-muted">No products match your search or filters.</p>
       ) : (
         <div className="mt-3 overflow-x-auto border border-border bg-white">
-          <table className="w-full min-w-[800px] text-left text-sm">
+          <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="border-b border-border text-xs uppercase tracking-wider text-muted">
               <tr>
                 <th className="p-3 font-medium">Product</th>
                 <th className="p-3 font-medium">Category</th>
-                <th className="p-3 font-medium">Price</th>
-                <th className="p-3 font-medium">Stock</th>
+                <th className="p-3 font-medium">Prices</th>
+                <th className="p-3 font-medium">Quantities</th>
                 <th className="p-3 font-medium">Status</th>
                 <th className="p-3 font-medium">Actions</th>
               </tr>
@@ -105,6 +131,7 @@ export default function ProductsTable({ products, categories }) {
               {results.map((p) => {
                 const src = p.image || "/products/placeholder.svg";
                 const minQty = getMinQty(p);
+                const offers = getOffers(p);
                 return (
                   <tr key={p.id} className="border-b border-border last:border-0">
                     <td className="p-3">
@@ -121,10 +148,10 @@ export default function ProductsTable({ products, categories }) {
                     </td>
                     <td className="p-3 text-muted">{categoryName.get(p.categoryId) || "None"}</td>
                     <td className="p-3">
-                      <p>{formatNaira(p.price)}</p>
-                      {p.priceUsd != null && <p className="text-xs text-muted">{formatUsd(p.priceUsd)}</p>}
+                      {offers.stock.enabled && <Price label="In stock" offer={offers.stock} />}
+                      {offers.preorder.enabled && <Price label="Pre-order" offer={offers.preorder} />}
                     </td>
-                    <td className="p-3"><StockBadge product={p} /></td>
+                    <td className="p-3"><Quantities offers={offers} /></td>
                     <td className="p-3 text-xs">
                       {!p.available && <span className="mr-2 border border-border px-2 py-0.5">Hidden</span>}
                       {p.featured && <span className="border border-accent px-2 py-0.5 text-accent">Featured</span>}

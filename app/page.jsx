@@ -5,8 +5,6 @@ import ServicesSection from "@/components/home/ServicesSection";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import WhyChoose from "@/components/home/WhyChoose";
-import CtaSection from "@/components/home/CtaSection";
-
 // Refresh catalog data at most once a minute
 export const revalidate = 60;
 
@@ -33,7 +31,6 @@ export default async function Home() {
       <CategoryGrid categories={categories} />
       <FeaturedProducts products={featured.slice(0, 8)} />
       <WhyChoose />
-      <CtaSection />
     </>
   );
 }
