@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import ProductCard from "@/components/store/ProductCard";
-import { isPreorder } from "@/lib/utils/product";
+import { getOffers, lowestPrice } from "@/lib/utils/product";
 
 const SORTS = [
   { value: "newest", label: "Newest" },
@@ -35,8 +35,10 @@ export default function MarketplaceClient({ products, categories, initialCategor
     const filtered = products.filter((p) => {
       if (category !== "all" && p.categoryId !== category) return false;
 
-      if (availability === "preorder" && !isPreorder(p)) return false;
-      if (availability === "in_stock" && (isPreorder(p) || (Number(p.stock) || 0) <= 0)) return false;
+      // A product matches when that way of buying is on and still available
+      const offers = getOffers(p);
+      if (availability === "in_stock" && !(offers.stock.enabled && offers.stock.quantity > 0)) return false;
+      if (availability === "preorder" && !(offers.preorder.enabled && offers.preorder.quantity !== 0)) return false;
 
       if (!q) return true;
       return (
@@ -47,8 +49,8 @@ export default function MarketplaceClient({ products, categories, initialCategor
     });
 
     const sorted = [...filtered];
-    if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
-    else if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
+    if (sort === "price-asc") sorted.sort((a, b) => lowestPrice(a) - lowestPrice(b));
+    else if (sort === "price-desc") sorted.sort((a, b) => lowestPrice(b) - lowestPrice(a));
     else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
     else sorted.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
     return sorted;

@@ -6,27 +6,28 @@ import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatNaira, formatUsd } from "@/lib/utils/format";
-import { getAvailability, getMaxQty, getMinQty, isOrderable, isPreorder } from "@/lib/utils/product";
+import { getMinQty, getOffer, maxQtyFor, offerAvailability, orderableTypes } from "@/lib/utils/product";
 
-const STATUS_COLOR = {
-  in: "text-green-700",
-  low: "text-accent",
-  preorder: "text-accent",
-  out: "text-red-600",
-};
+const STATUS_COLOR = { in: "text-green-700", low: "text-accent", preorder: "text-accent", out: "text-red-600" };
+const TYPE_LABEL = { stock: "In stock", preorder: "Pre-order" };
 
 export default function ProductCard({ product }) {
   const { items, addItem } = useCart();
 
   const href = `/marketplace/${product.id}`;
   const src = product.image || "/products/placeholder.svg";
-  const availability = getAvailability(product);
-  const orderable = isOrderable(product);
   const hasOptions = (product.sizes?.length ?? 0) > 0 || (product.colors?.length ?? 0) > 0;
 
+  const enabledTypes = ["stock", "preorder"].filter((t) => getOffer(product, t).enabled && getOffer(product, t).price != null);
+  const orderable = orderableTypes(product);
   const minQty = getMinQty(product);
-  const maxQty = getMaxQty(product);
-  const inCart = items.filter((i) => i.productId === product.id).reduce((sum, i) => sum + i.quantity, 0);
+
+  // A card can add straight to the cart only when there is exactly one thing to choose
+  const quickType = orderable.length === 1 && !hasOptions ? orderable[0] : null;
+  const maxQty = quickType ? maxQtyFor(product, quickType) : 0;
+  const inCart = quickType
+    ? items.filter((i) => i.productId === product.id && (i.purchaseType || "stock") === quickType).reduce((s, i) => s + i.quantity, 0)
+    : 0;
   const remaining = Math.max(0, maxQty - inCart);
   // The minimum order only applies to the first add. After that any quantity can be added.
   const minToAdd = inCart > 0 ? 1 : minQty;
@@ -42,26 +43,27 @@ export default function ProductCard({ product }) {
   }, [added]);
 
   function handleAdd() {
-    if (remaining < minToAdd) return;
+    if (!quickType || remaining < minToAdd) return;
+    const offer = getOffer(product, quickType);
     addItem({
       productId: product.id,
       name: product.name,
-      price: product.price,
-      priceUsd: product.priceUsd ?? null,
+      purchaseType: quickType,
+      price: offer.price,
+      priceUsd: offer.priceUsd ?? null,
       image: product.image || "",
       size: "",
       color: "",
       quantity: qty,
       maxStock: maxQty,
       minQty,
-      preorder: isPreorder(product),
+      preorder: quickType === "preorder",
     });
     setAdded(true);
     setQuantity(minQty);
   }
 
-  const smallButton =
-    "w-full py-2.5 text-center text-[11px] uppercase tracking-wider transition-colors";
+  const smallButton = "w-full py-2.5 text-center text-[11px] uppercase tracking-wider transition-colors";
 
   return (
     <div className="flex h-full flex-col">
@@ -85,20 +87,32 @@ export default function ProductCard({ product }) {
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{product.description}</p>
         )}
 
-        <div className="mt-2">
-          <p className="text-sm font-medium">{formatNaira(product.price)}</p>
-          {product.priceUsd != null && <p className="text-xs text-muted">{formatUsd(product.priceUsd)}</p>}
+        {/* One row per option, each with its own price and status */}
+        <div className="mt-2 space-y-1.5">
+          {enabledTypes.map((t) => {
+            const o = getOffer(product, t);
+            const a = offerAvailability(product, t);
+            return (
+              <div key={t} className="text-sm">
+                <p>
+                  <span className="text-xs text-muted">{TYPE_LABEL[t]} </span>
+                  <span className="font-medium">{formatNaira(o.price)}</span>
+                  {o.priceUsd != null && <span className="text-xs text-muted"> ({formatUsd(o.priceUsd)})</span>}
+                </p>
+                <p className={`text-xs font-medium ${STATUS_COLOR[a.key]}`}>{a.label}</p>
+              </div>
+            );
+          })}
         </div>
 
-        <p className={`mt-1 text-xs font-medium ${STATUS_COLOR[availability.key]}`}>{availability.label}</p>
-        {minQty > 1 && <p className="text-xs text-muted">Minimum order: {minQty}</p>}
+        {minQty > 1 && <p className="mt-1 text-xs text-muted">Minimum order: {minQty}</p>}
 
         <div className="mt-auto pt-3">
-          {!orderable ? (
+          {orderable.length === 0 ? (
             <button type="button" disabled className={`${smallButton} cursor-not-allowed bg-border text-muted`}>
-              {availability.label === "Unavailable" ? "Unavailable" : "Out of stock"}
+              Out of stock
             </button>
-          ) : hasOptions ? (
+          ) : !quickType ? (
             <Link href={href} className={`${smallButton} block border border-foreground hover:bg-foreground hover:text-white`}>
               Choose options
             </Link>
@@ -135,7 +149,7 @@ export default function ProductCard({ product }) {
                 onClick={handleAdd}
                 className={`${smallButton} bg-foreground text-white hover:bg-accent`}
               >
-                Add to cart
+                {quickType === "preorder" ? "Pre-order now" : "Add to cart"}
               </button>
               {added && (
                 <p role="status" className="text-xs text-green-700">

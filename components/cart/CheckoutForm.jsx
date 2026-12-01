@@ -59,9 +59,10 @@ export default function CheckoutForm({ items, onBack }) {
       return;
     }
 
-    // Only identifiers and quantities are sent. Prices are decided by the server.
+    // Only identifiers, the chosen option, and quantities are sent. Prices are decided by the server.
     const lines = items.map((i) => ({
       productId: i.productId,
+      purchaseType: i.purchaseType === "preorder" ? "preorder" : "stock",
       size: i.size || "",
       color: i.color || "",
       quantity: i.quantity,

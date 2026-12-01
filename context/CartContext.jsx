@@ -7,20 +7,22 @@ const DEFAULT_MAX = 99;
 
 const CartContext = createContext(null);
 
-// One cart line = same product + same size + same color
+const typeOf = (item) => (item.purchaseType === "preorder" ? "preorder" : "stock");
+
+// One cart line = same product + same option (in stock or pre-order) + same size + same color
 function makeLineId(item) {
-  return [item.productId, item.size || "", item.color || ""].join("|");
+  return [item.productId, typeOf(item), item.size || "", item.color || ""].join("|");
 }
 
-// Stock is per product, so the limit applies across all sizes/colors of that product
-function otherLinesTotal(items, productId, lineId) {
+// The quantity limit is per product AND per option, across all sizes and colors
+function otherLinesTotal(items, productId, type, lineId) {
   return items
-    .filter((i) => i.productId === productId && i.lineId !== lineId)
+    .filter((i) => i.productId === productId && typeOf(i) === type && i.lineId !== lineId)
     .reduce((sum, i) => sum + i.quantity, 0);
 }
 
 export function maxQuantityFor(items, line) {
-  return Math.max(1, (line.maxStock ?? DEFAULT_MAX) - otherLinesTotal(items, line.productId, line.lineId));
+  return Math.max(1, (line.maxStock ?? DEFAULT_MAX) - otherLinesTotal(items, line.productId, typeOf(line), line.lineId));
 }
 
 // Minimum order quantity for a line (older saved carts without it default to 1)
@@ -40,17 +42,26 @@ function isValidItem(i) {
   );
 }
 
+// Carts saved before the two-option update get an option and a new line id
+function migrate(item) {
+  const purchaseType = item.purchaseType || (item.preorder ? "preorder" : "stock");
+  const next = { ...item, purchaseType, preorder: purchaseType === "preorder" };
+  return { ...next, lineId: makeLineId(next) };
+}
+
 function cartReducer(state, action) {
   switch (action.type) {
     case "HYDRATE":
-      return action.items.filter(isValidItem);
+      return action.items.filter(isValidItem).map(migrate);
 
     case "ADD": {
-      const lineId = makeLineId(action.item);
-      const max = action.item.maxStock ?? DEFAULT_MAX;
-      const minQty = Math.max(1, action.item.minQty || 1);
-      const requested = action.item.quantity || 1;
-      const allowed = max - otherLinesTotal(state, action.item.productId, lineId);
+      const type = action.item.purchaseType === "preorder" ? "preorder" : "stock";
+      const item = { ...action.item, purchaseType: type, preorder: type === "preorder" };
+      const lineId = makeLineId(item);
+      const max = item.maxStock ?? DEFAULT_MAX;
+      const minQty = Math.max(1, item.minQty || 1);
+      const requested = item.quantity || 1;
+      const allowed = max - otherLinesTotal(state, item.productId, type, lineId);
       const existing = state.find((i) => i.lineId === lineId);
 
       if (existing) {
@@ -59,11 +70,10 @@ function cartReducer(state, action) {
           i.lineId === lineId
             ? {
                 ...i,
-                price: action.item.price,
-                priceUsd: action.item.priceUsd ?? null,
+                price: item.price,
+                priceUsd: item.priceUsd ?? null,
                 maxStock: max,
                 minQty,
-                preorder: Boolean(action.item.preorder),
                 quantity: Math.min(i.quantity + requested, allowed),
               }
             : i
@@ -75,7 +85,7 @@ function cartReducer(state, action) {
       return [
         ...state,
         {
-          ...action.item,
+          ...item,
           lineId,
           maxStock: max,
           minQty,
@@ -97,17 +107,34 @@ function cartReducer(state, action) {
       return state.filter((i) => i.lineId !== action.lineId);
 
     // Takes out exactly what was bought. Other items stay, and a partly bought line keeps the rest.
+    // An item without an option (remembered before this update) matches any option of that product.
     case "REMOVE_PURCHASED": {
-      const bought = new Map();
+      const remaining = new Map(state.map((l) => [l.lineId, l.quantity]));
+
       for (const item of action.items || []) {
-        const id = makeLineId(item);
-        bought.set(id, (bought.get(id) || 0) + (Number(item.quantity) || 0));
+        let need = Number(item.quantity) || 0;
+        if (need <= 0) continue;
+
+        const candidates = state.filter(
+          (l) =>
+            l.productId === item.productId &&
+            (l.size || "") === (item.size || "") &&
+            (l.color || "") === (item.color || "") &&
+            (!item.purchaseType || typeOf(l) === item.purchaseType)
+        );
+
+        for (const line of candidates) {
+          if (need <= 0) break;
+          const have = remaining.get(line.lineId) || 0;
+          const take = Math.min(have, need);
+          remaining.set(line.lineId, have - take);
+          need -= take;
+        }
       }
-      return state.flatMap((line) => {
-        const purchased = bought.get(line.lineId);
-        if (!purchased) return [line];
-        const left = line.quantity - purchased;
-        return left > 0 ? [{ ...line, quantity: left }] : [];
+
+      return state.flatMap((l) => {
+        const left = remaining.get(l.lineId);
+        return left > 0 ? [{ ...l, quantity: left }] : [];
       });
     }
 
