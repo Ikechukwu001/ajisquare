@@ -381,6 +381,24 @@
       "colors": [],
       "featured": false,
       "available": true
+    },
+    {
+      "name": "FULLY PINNABLE DRESS FORM WITH WOODEN NECK CAP AND STAND",
+      "category": "fashion-business-equipment",
+      "description": "Wooden neck cap and matching wooden stand.",
+      "image": "/products/Fully-pinnable-dress-form-haff.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 97000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 50000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
     }
   ]
 }
