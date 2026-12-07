@@ -7,15 +7,20 @@ import { Search } from "lucide-react";
 import DeleteProductButton from "@/components/admin/DeleteProductButton";
 import { formatNaira, formatUsd } from "@/lib/utils/format";
 import { stockStatus } from "@/lib/utils/inventory";
-import { getMinQty, getOffers } from "@/lib/utils/product";
+import { STOCK_ENABLED, getDeposit, getMinQty, getOffers } from "@/lib/utils/product";
 
-const STATUS_FILTERS = [
+const ALL_STATUS_FILTERS = [
   { value: "all", label: "All products" },
   { value: "in_stock", label: "Sold in stock" },
   { value: "preorder", label: "Open for pre-order" },
   { value: "low", label: "Low or out of stock" },
   { value: "hidden", label: "Hidden from the shop" },
 ];
+
+// While In stock is hidden, the stock filters have nothing to show
+const STATUS_FILTERS = STOCK_ENABLED
+  ? ALL_STATUS_FILTERS
+  : ALL_STATUS_FILTERS.filter((f) => f.value !== "in_stock" && f.value !== "low");
 
 const selectClass =
   "border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-foreground";
@@ -150,6 +155,9 @@ export default function ProductsTable({ products, categories }) {
                     <td className="p-3">
                       {offers.stock.enabled && <Price label="In stock" offer={offers.stock} />}
                       {offers.preorder.enabled && <Price label="Pre-order" offer={offers.preorder} />}
+                      {offers.preorder.enabled && getDeposit(p, "preorder") != null && (
+                        <p className="text-xs text-muted">Deposit {formatNaira(getDeposit(p, "preorder"))} each</p>
+                      )}
                     </td>
                     <td className="p-3"><Quantities offers={offers} /></td>
                     <td className="p-3 text-xs">

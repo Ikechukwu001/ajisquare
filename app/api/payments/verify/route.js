@@ -15,9 +15,9 @@ export async function POST(request) {
   try {
     const result = await verifyAndApplyPayment(reference);
 
-    // Emails go out once the items payment is confirmed. A failed email never affects the payment.
-    if (result.status === "success" && result.purpose === "items") {
-      await notifyOrderPaid(result.orderReference);
+    // Emails go out once an items payment (full, deposit or balance) is confirmed. A failed email never affects the payment.
+    if (result.status === "success" && result.purpose !== "shipping") {
+      await notifyOrderPaid(result.orderReference, result.purpose);
     }
 
     return NextResponse.json({

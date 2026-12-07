@@ -49,14 +49,14 @@ export default async function ProductPage({ params }) {
 
           {minQty > 1 && <p className="mt-2 text-sm text-muted">Minimum order: {minQty}</p>}
 
-          {product.description && <p className="mt-5 leading-relaxed text-muted">{product.description}</p>}
+          {product.description && <p className="mt-5 whitespace-pre-line leading-relaxed text-muted">{product.description}</p>}
 
           {/* Prices and availability for each way of buying are shown here */}
           <AddToCart product={product} />
 
           <p className="mt-8 border-t border-border pt-4 text-sm text-muted">
-            You pay for your items in Naira. Shipping is calculated separately and confirmed with you after your
-            order.
+            You pay for your items in Naira. Shipping is included in the price. A separate waybill fee is paid after
+            your order arrives in Nigeria.
           </p>
         </div>
       </div>

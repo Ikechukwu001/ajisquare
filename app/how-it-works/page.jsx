@@ -1,7 +1,6 @@
 import {
   BadgeCheck,
   Boxes,
-  Calculator,
   CreditCard,
   FileText,
   MapPin,
@@ -19,10 +18,10 @@ export const metadata = { title: "How It Works" };
 const shoppingSteps = [
   { text: "Browse selected products.", Icon: Search },
   { text: "Add products to cart.", Icon: ShoppingCart },
-  { text: "Pay the full product amount.", Icon: CreditCard },
+  { text: "Pay for your items, shipping included. Pay in full, or a deposit now and the balance later where offered.", Icon: CreditCard },
   { text: "AJISMART confirms procurement.", Icon: BadgeCheck },
-  { text: "Shipping is calculated separately.", Icon: Calculator },
-  { text: "Pay shipping and receive delivery updates.", Icon: Truck },
+  { text: "Your order is shipped to Nigeria.", Icon: Plane },
+  { text: "Pay the waybill fee and receive delivery updates.", Icon: Truck },
 ];
 
 const bulkSteps = [

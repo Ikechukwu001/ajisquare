@@ -43,7 +43,7 @@ export default function ReturnsAndRefundsPage() {
         <ul>
           <li>Approved refunds are sent back to you through the original payment method.</li>
           <li>The time it takes to reach your account depends on your bank or card provider.</li>
-          <li>Shipping fees are handled case by case, and we'll tell you before anything is decided.</li>
+          <li>Shipping and waybill fees are handled case by case, and we'll tell you before anything is decided.</li>
         </ul>
       </PolicySection>
 

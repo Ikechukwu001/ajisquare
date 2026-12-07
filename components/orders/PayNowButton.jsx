@@ -3,8 +3,17 @@
 import { useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 
-// purpose: "items" (pay for the products) or "shipping" (pay the shipping fee)
-export default function PayNowButton({ reference, totalLabel, purpose = "items" }) {
+const BUTTON_TEXT = {
+  items: (total) => `Pay ${total} now`,
+  deposit: (total) => `Pay deposit ${total}`,
+  balance: (total) => `Pay balance ${total}`,
+  shipping: (total) => `Pay waybill fee ${total}`,
+};
+
+// purpose: "items" (pay for everything at once), "deposit" (pay the deposit), "balance" (pay what is left
+// after the deposit) or "shipping" (pay the waybill fee)
+// outline: a quieter look for a second, alternative payment button
+export default function PayNowButton({ reference, totalLabel, purpose = "items", outline = false, label, showNote = true }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [issues, setIssues] = useState([]);
@@ -42,7 +51,11 @@ export default function PayNowButton({ reference, totalLabel, purpose = "items" 
         type="button"
         onClick={handlePay}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 bg-foreground px-8 py-4 text-sm uppercase tracking-wider text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className={`flex w-full items-center justify-center gap-2 px-8 py-4 text-sm uppercase tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${
+          outline
+            ? "border border-foreground hover:bg-foreground hover:text-white"
+            : "bg-foreground text-white hover:bg-accent"
+        }`}
       >
         {loading ? (
           <>
@@ -50,14 +63,16 @@ export default function PayNowButton({ reference, totalLabel, purpose = "items" 
           </>
         ) : (
           <>
-            <Lock size={16} /> {purpose === "shipping" ? `Pay shipping ${totalLabel}` : `Pay ${totalLabel} now`}
+            <Lock size={16} /> {label || (BUTTON_TEXT[purpose] || BUTTON_TEXT.items)(totalLabel)}
           </>
         )}
       </button>
 
-      <p className="mt-3 text-xs text-muted">
-        You'll be taken to Paystack to pay securely in Naira. We never see your card details.
-      </p>
+      {showNote && (
+        <p className="mt-3 text-xs text-muted">
+          You'll be taken to Paystack to pay securely in Naira. We never see your card details.
+        </p>
+      )}
 
       {error && (
         <div role="alert" className="mt-4 border border-red-300 bg-red-50 p-4 text-sm text-red-700">

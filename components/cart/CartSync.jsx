@@ -35,7 +35,7 @@ export default function CartSync() {
         const order = byReference.get(checkout.reference);
         if (!order) {
           forgetCheckout(checkout.reference); // the order no longer exists
-        } else if (order.paymentStatus === "success") {
+        } else if (order.paymentStatus === "success" || order.paymentStatus === "partial") {
           removePurchased(checkout.items);
           forgetCheckout(checkout.reference);
         } else if (order.fulfillmentStatus === "cancelled") {

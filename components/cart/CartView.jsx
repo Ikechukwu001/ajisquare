@@ -20,8 +20,12 @@ function ItemImage({ src, name, size }) {
 }
 
 export default function CartView() {
-  const { items, hydrated, subtotal, updateQuantity, removeItem } = useCart();
+  const { items, hydrated, subtotal, depositTotal, updateQuantity, removeItem } = useCart();
   const [step, setStep] = useState("cart");
+  // "full" pays everything at once. "part" pays the deposit now and the balance later.
+  const [plan, setPlan] = useState("full");
+  const partAvailable = depositTotal != null && depositTotal < subtotal;
+  const paying = partAvailable && plan === "part" ? "part" : "full";
 
   if (!hydrated) {
     return (
@@ -76,6 +80,9 @@ export default function CartView() {
                           {item.preorder && (
                             <p className="mt-0.5 text-xs text-accent">Pre-order: procured after payment</p>
                           )}
+                          {item.deposit > 0 && (
+                            <p className="mt-0.5 text-xs text-muted">Deposit available: {formatNaira(item.deposit)} each</p>
+                          )}
                           {min > 1 && <p className="mt-0.5 text-xs text-muted">Minimum order: {min}</p>}
                         </div>
                         <p className="shrink-0 font-medium">{formatNaira(item.price * item.quantity)}</p>
@@ -118,7 +125,14 @@ export default function CartView() {
               })}
             </ul>
           ) : (
-            <CheckoutForm items={items} onBack={() => setStep("cart")} />
+            <CheckoutForm
+              items={items}
+              onBack={() => setStep("cart")}
+              plan={paying}
+              onPlanChange={setPlan}
+              subtotal={subtotal}
+              depositTotal={partAvailable ? depositTotal : null}
+            />
           )}
         </div>
 
@@ -150,12 +164,33 @@ export default function CartView() {
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Shipping</dt>
-              <dd>Confirmed after you order</dd>
+              <dd>Included in the price</dd>
             </div>
+            {step === "checkout" && paying === "part" && (
+              <>
+                <div className="flex justify-between border-t border-border pt-3">
+                  <dt className="font-medium">Deposit to pay now</dt>
+                  <dd className="font-medium">{formatNaira(depositTotal)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted">Balance, paid later</dt>
+                  <dd>{formatNaira(subtotal - depositTotal)}</dd>
+                </div>
+              </>
+            )}
           </dl>
 
+          {step === "cart" && partAvailable && (
+            <p className="mt-4 border border-border bg-background p-3 text-xs text-muted">
+              Part payment is available for everything in your cart. At checkout you can pay a deposit of{" "}
+              <strong className="text-foreground">{formatNaira(depositTotal)}</strong> now and the balance later.
+            </p>
+          )}
+
           <p className="mt-4 text-xs text-muted">
-            You pay for your items in Naira. Shipping depends on your location and is calculated and paid separately.
+            You pay for your items in Naira. Shipping is already included in the price of every item. When your order
+            arrives in Nigeria, you pay a separate waybill fee to have it sent on to you. The waybill fee can only be
+            paid once your items are paid for in full.
           </p>
 
           {step === "cart" && (

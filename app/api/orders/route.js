@@ -16,7 +16,11 @@ export async function POST(request) {
   }
 
   try {
-    const { reference } = await createOrder({ customer: values, items: body?.items });
+    const { reference } = await createOrder({
+      customer: values,
+      items: body?.items,
+      paymentPlan: body?.paymentPlan === "part" ? "part" : "full",
+    });
     return NextResponse.json({ reference }, { status: 201 });
   } catch (err) {
     if (err instanceof OrderError) {

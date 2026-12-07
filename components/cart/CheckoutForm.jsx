@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { NIGERIAN_STATES } from "@/lib/utils/nigeria";
 import { validateCheckout } from "@/lib/validation/checkout";
 import { rememberCheckout } from "@/lib/utils/checkoutMemory";
+import { formatNaira } from "@/lib/utils/format";
 
 const EMPTY = { fullName: "", phone: "", email: "", address: "", city: "", state: "", notes: "" };
 
@@ -27,7 +28,7 @@ function Field({ id, label, error, hint, optional, children }) {
   );
 }
 
-export default function CheckoutForm({ items, onBack }) {
+export default function CheckoutForm({ items, onBack, plan = "full", onPlanChange, subtotal = 0, depositTotal = null }) {
   const router = useRouter();
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -73,7 +74,8 @@ export default function CheckoutForm({ items, onBack }) {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customer: cleaned, items: lines }),
+        // The server checks again that part payment is allowed for these items
+        body: JSON.stringify({ customer: cleaned, items: lines, paymentPlan: depositTotal != null && plan === "part" ? "part" : "full" }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -195,9 +197,52 @@ export default function CheckoutForm({ items, onBack }) {
         />
       </Field>
 
+      {depositTotal != null && (
+        <fieldset className="space-y-3">
+          <legend className="mb-1.5 text-sm font-medium">How would you like to pay for your items?</legend>
+          {[
+            {
+              value: "full",
+              title: `Pay in full: ${formatNaira(subtotal)}`,
+              note: "One payment and you're done.",
+            },
+            {
+              value: "part",
+              title: `Pay a deposit now: ${formatNaira(depositTotal)}`,
+              note: `Then pay the balance of ${formatNaira(subtotal - depositTotal)} later from your order page.`,
+            },
+          ].map((option) => (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer items-start gap-3 border p-4 text-sm ${
+                plan === option.value ? "border-foreground bg-white" : "border-border hover:border-foreground"
+              }`}
+            >
+              <input
+                type="radio"
+                name="paymentPlan"
+                value={option.value}
+                checked={plan === option.value}
+                onChange={() => onPlanChange?.(option.value)}
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                <span className="block font-medium">{option.title}</span>
+                <span className="block text-xs text-muted">{option.note}</span>
+              </span>
+            </label>
+          ))}
+          {plan === "part" && (
+            <p className="text-xs text-muted">
+              Your waybill fee can only be paid after the balance on your items is paid in full.
+            </p>
+          )}
+        </fieldset>
+      )}
+
       <div className="border border-border bg-white p-4 text-sm text-muted">
-        Shipping is <strong className="text-foreground">not included</strong> in the item total. After you place your
-        order, we'll contact you to confirm the shipping fee for your location.
+        Shipping is <strong className="text-foreground">included</strong> in the price of your items. When your order
+        arrives in Nigeria, we'll contact you to confirm the waybill fee for your location, which you pay separately.
       </div>
 
       {serverError && (
@@ -228,7 +273,7 @@ export default function CheckoutForm({ items, onBack }) {
             <Loader2 size={18} className="animate-spin" /> Placing your order...
           </>
         ) : (
-          "Place order"
+          plan === "part" && depositTotal != null ? "Place order (pay deposit next)" : "Place order"
         )}
       </button>
     </form>

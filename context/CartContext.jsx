@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import { depositTotalOf } from "@/lib/utils/orderPayment";
 
 const STORAGE_KEY = "fashion-house-cart";
 const DEFAULT_MAX = 99;
@@ -72,6 +73,7 @@ function cartReducer(state, action) {
                 ...i,
                 price: item.price,
                 priceUsd: item.priceUsd ?? null,
+                deposit: item.deposit ?? null,
                 maxStock: max,
                 minQty,
                 quantity: Math.min(i.quantity + requested, allowed),
@@ -181,11 +183,14 @@ export function CartProvider({ children }) {
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     // Display only. The server always recalculates real prices from the database.
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    // The deposit for the whole cart, or null when any item can't be part-paid
+    const depositTotal = depositTotalOf(items);
     return {
       items,
       hydrated,
       itemCount,
       subtotal,
+      depositTotal,
       addItem,
       updateQuantity,
       removeItem,

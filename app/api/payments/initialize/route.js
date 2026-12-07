@@ -10,7 +10,8 @@ export async function POST(request) {
   }
 
   const reference = typeof body?.reference === "string" ? body.reference : "";
-  const purpose = body?.purpose === "shipping" ? "shipping" : "items";
+  // items = pay everything, deposit = pay the deposit, balance = pay the rest, shipping = pay the waybill fee
+  const purpose = ["items", "deposit", "balance", "shipping"].includes(body?.purpose) ? body.purpose : "items";
 
   try {
     const { authorizationUrl } = await startPayment(reference, purpose);

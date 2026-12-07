@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatNaira, formatUsd } from "@/lib/utils/format";
-import { getMinQty, getOffer, maxQtyFor, offerAvailability, orderableTypes } from "@/lib/utils/product";
+import { STOCK_ENABLED, getDeposit, getMinQty, getOffer, maxQtyFor, offerAvailability, orderableTypes } from "@/lib/utils/product";
 
 const STATUS_COLOR = { in: "text-green-700", low: "text-accent", preorder: "text-accent", out: "text-red-600" };
 const TYPE_LABEL = { stock: "In stock", preorder: "Pre-order" };
@@ -51,6 +51,7 @@ export default function ProductCard({ product }) {
       purchaseType: quickType,
       price: offer.price,
       priceUsd: offer.priceUsd ?? null,
+      deposit: getDeposit(product, quickType),
       image: product.image || "",
       size: "",
       color: "",
@@ -99,6 +100,9 @@ export default function ProductCard({ product }) {
                   <span className="font-medium">{formatNaira(o.price)}</span>
                   {o.priceUsd != null && <span className="text-xs text-muted"> ({formatUsd(o.priceUsd)})</span>}
                 </p>
+                {getDeposit(product, t) != null && (
+                  <p className="text-xs text-muted">Or {formatNaira(getDeposit(product, t))} deposit now</p>
+                )}
                 <p className={`text-xs font-medium ${STATUS_COLOR[a.key]}`}>{a.label}</p>
               </div>
             );
@@ -110,7 +114,7 @@ export default function ProductCard({ product }) {
         <div className="mt-auto pt-3">
           {orderable.length === 0 ? (
             <button type="button" disabled className={`${smallButton} cursor-not-allowed bg-border text-muted`}>
-              Out of stock
+              {STOCK_ENABLED ? "Out of stock" : "Pre-orders full"}
             </button>
           ) : !quickType ? (
             <Link href={href} className={`${smallButton} block border border-foreground hover:bg-foreground hover:text-white`}>

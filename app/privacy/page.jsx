@@ -35,7 +35,7 @@ export default function PrivacyPage() {
       <PolicySection title="How we use it">
         <ul>
           <li>To process and deliver your orders and to confirm payments.</li>
-          <li>To contact you about your order, shipping fee, quotation, or delivery.</li>
+          <li>To contact you about your order, waybill fee, quotation, or delivery.</li>
           <li>To send receipts and order updates.</li>
           <li>To keep records of our sales, as the business needs and the law requires.</li>
         </ul>

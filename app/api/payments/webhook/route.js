@@ -28,8 +28,8 @@ export async function POST(request) {
     // Verified again with Paystack, and safe to receive more than once
     const result = await verifyAndApplyPayment(event?.data?.reference);
 
-    if (result.status === "success" && result.purpose === "items") {
-      await notifyOrderPaid(result.orderReference);
+    if (result.status === "success" && result.purpose !== "shipping") {
+      await notifyOrderPaid(result.orderReference, result.purpose);
     }
 
     return NextResponse.json({ ok: true });

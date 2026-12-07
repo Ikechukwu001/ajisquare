@@ -11,8 +11,10 @@ import {
   feeTone,
 } from "@/lib/utils/orderStatus";
 
-// Same list the server enforces
-const PAID_ONLY_STATUSES = ["processing", "ready_for_delivery", "shipped", "delivered"];
+// Same rules the server enforces: sourcing can start once the deposit is in,
+// anything that sends the goods on needs the items paid in full
+const DEPOSIT_OK_STATUSES = ["processing"];
+const FULLY_PAID_ONLY_STATUSES = ["ready_for_delivery", "shipped", "delivered"];
 
 async function patchOrder(reference, body) {
   const res = await fetch(`/api/admin/orders/${reference}`, {
@@ -81,8 +83,11 @@ function FulfillmentPanel({ order }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const paid = order.paymentStatus === "success";
-  const blocked = !paid && PAID_ONLY_STATUSES.includes(status);
+  const fullyPaid = order.paymentStatus === "success";
+  const paid = fullyPaid || order.paymentStatus === "partial"; // at least the deposit is in
+  const needsFullPayment = !fullyPaid && FULLY_PAID_ONLY_STATUSES.includes(status);
+  const needsAnyPayment = !paid && DEPOSIT_OK_STATUSES.includes(status);
+  const blocked = needsFullPayment || needsAnyPayment;
 
   async function save() {
     setBusy(true);
@@ -116,7 +121,9 @@ function FulfillmentPanel({ order }) {
 
       {blocked && (
         <p role="note" className="mt-3 border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
-          This order hasn't been paid for, so it can't be moved to this status yet.
+          {paid
+            ? "Only the deposit has been paid. The customer must pay the balance before the order can be moved to this status."
+            : "This order hasn't been paid for, so it can't be moved to this status yet."}
         </p>
       )}
 
@@ -125,8 +132,9 @@ function FulfillmentPanel({ order }) {
           {order.stockDeducted
             ? "Cancelling returns the items to stock. "
             : ""}
-          This site doesn't send refunds: refund the customer from the Paystack dashboard. A paid order that is
-          cancelled can't be reopened.
+          This site doesn't send refunds: refund the customer from the Paystack dashboard
+          {fullyPaid ? "" : ` (${formatNaira(order.amountPaid)} has been paid so far)`}. An order that has been paid
+          for, even just the deposit, can't be reopened once it is cancelled.
         </p>
       )}
 
@@ -165,32 +173,39 @@ function ShippingFeePanel({ order }) {
   return (
     <section className="border border-border bg-white p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-xl">Shipping fee</h2>
+        <h2 className="font-serif text-xl">Waybill fee</h2>
         <StatusBadge tone={feeTone(status)}>{DELIVERY_FEE_LABELS[status] || status}</StatusBadge>
       </div>
 
+      {order.paymentStatus === "partial" && (
+        <p role="note" className="mt-4 border border-blue-300 bg-blue-50 p-3 text-sm text-blue-900">
+          Locked: the customer has only paid a deposit ({formatNaira(order.amountPaid)} of {formatNaira(order.subtotal)}).
+          The waybill fee can't be collected until they pay the balance of{" "}
+          {formatNaira(Math.max(0, order.subtotal - order.amountPaid))}.
+        </p>
+      )}
       {status === "awaiting_payment" && (
         <p role="note" className="mt-4 border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>{formatNaira(order.deliveryFee)}</strong> shipping fee still to collect from the customer.
+          <strong>{formatNaira(order.deliveryFee)}</strong> waybill fee still to collect from the customer.
           {order.paymentStatus === "success"
             ? " They can pay it online from their order page."
-            : " They can pay it online once their items are paid."}
+            : " They can pay it online once their items are paid in full."}
         </p>
       )}
       {status === "paid" && (
-        <p className="mt-4 text-sm text-green-700">Shipping fee of {formatNaira(order.deliveryFee)} has been collected.</p>
+        <p className="mt-4 text-sm text-green-700">Waybill fee of {formatNaira(order.deliveryFee)} has been collected.</p>
       )}
-      {status === "waived" && <p className="mt-4 text-sm text-muted">Free shipping for this order.</p>}
+      {status === "waived" && <p className="mt-4 text-sm text-muted">No waybill fee for this order.</p>}
       {status === "to_be_confirmed" && (
         <p className="mt-4 text-sm text-muted">
-          Contact the customer, agree the fee for their location, then record it here. They'll be able to pay it
-          online.
+          When the order arrives in Nigeria, contact the customer, agree the waybill fee for their location, then
+          record it here. They'll be able to pay it online.
         </p>
       )}
 
       {status !== "paid" && (
         <div className="mt-4">
-          <label htmlFor="deliveryFee" className="mb-1.5 block text-sm font-medium">Shipping fee (₦)</label>
+          <label htmlFor="deliveryFee" className="mb-1.5 block text-sm font-medium">Waybill fee (₦)</label>
           <input
             id="deliveryFee"
             type="text"
@@ -200,14 +215,14 @@ function ShippingFeePanel({ order }) {
             onChange={(e) => { setAmount(e.target.value); setMessage(""); setError(""); }}
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-muted">Enter 0 for free shipping.</p>
+          <p className="mt-1 text-xs text-muted">Enter 0 if there is no waybill fee.</p>
           <button
             type="button"
             disabled={busy || amount.trim() === ""}
-            onClick={() => run({ action: "set", amount }, "Shipping fee saved.")}
+            onClick={() => run({ action: "set", amount }, "Waybill fee saved.")}
             className={`mt-3 ${primaryButton}`}
           >
-            {busy ? "Saving..." : "Save shipping fee"}
+            {busy ? "Saving..." : "Save waybill fee"}
           </button>
         </div>
       )}
@@ -217,8 +232,8 @@ function ShippingFeePanel({ order }) {
           <p className="text-xs text-muted">Collected it another way (cash or a direct transfer)?</p>
           <button
             type="button"
-            disabled={busy}
-            onClick={() => run({ action: "mark_paid" }, "Shipping fee marked as paid.")}
+            disabled={busy || order.paymentStatus !== "success"}
+            onClick={() => run({ action: "mark_paid" }, "Waybill fee marked as paid.")}
             className="mt-2 border border-foreground px-5 py-2.5 text-sm uppercase tracking-wider hover:bg-foreground hover:text-white disabled:opacity-50"
           >
             Mark fee as paid
@@ -230,7 +245,7 @@ function ShippingFeePanel({ order }) {
         <button
           type="button"
           disabled={busy}
-          onClick={() => run({ action: "undo_paid" }, "Shipping fee set back to awaiting payment.")}
+          onClick={() => run({ action: "undo_paid" }, "Waybill fee set back to awaiting payment.")}
           className="mt-4 text-sm text-muted underline hover:text-accent disabled:opacity-50"
         >
           Undo "paid"

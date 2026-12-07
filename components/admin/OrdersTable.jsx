@@ -106,7 +106,7 @@ export default function OrdersTable({ orders }) {
                 <th className="p-3 font-medium">Items total</th>
                 <th className="p-3 font-medium">Payment</th>
                 <th className="p-3 font-medium">Delivery status</th>
-                <th className="p-3 font-medium">Shipping fee</th>
+                <th className="p-3 font-medium">Waybill fee</th>
               </tr>
             </thead>
             <tbody>
@@ -137,6 +137,11 @@ export default function OrdersTable({ orders }) {
                     <StatusBadge tone={paymentTone(o.paymentStatus)}>
                       {PAYMENT_LABELS[o.paymentStatus] || o.paymentStatus}
                     </StatusBadge>
+                    {o.paymentStatus === "partial" && (
+                      <p className="mt-1 text-xs text-muted">
+                        {formatNaira(o.amountPaid)} paid, {formatNaira(Math.max(0, o.subtotal - o.amountPaid))} to come
+                      </p>
+                    )}
                   </td>
                   <td className="p-3">
                     <StatusBadge tone={fulfillmentTone(o.fulfillmentStatus)}>

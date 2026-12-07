@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import ProductCard from "@/components/store/ProductCard";
-import { getOffers, lowestPrice } from "@/lib/utils/product";
+import { STOCK_ENABLED, getOffers, lowestPrice } from "@/lib/utils/product";
 
 const SORTS = [
   { value: "newest", label: "Newest" },
@@ -84,16 +84,18 @@ export default function MarketplaceClient({ products, categories, initialCategor
             className="w-full border border-border bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-foreground"
           />
         </div>
-        <select
-          value={availability}
-          onChange={(e) => setAvailability(e.target.value)}
-          aria-label="Filter by availability"
-          className={selectClass}
-        >
-          {AVAILABILITY.map((a) => (
-            <option key={a.value} value={a.value}>{a.label}</option>
-          ))}
-        </select>
+        {STOCK_ENABLED && (
+          <select
+            value={availability}
+            onChange={(e) => setAvailability(e.target.value)}
+            aria-label="Filter by availability"
+            className={selectClass}
+          >
+            {AVAILABILITY.map((a) => (
+              <option key={a.value} value={a.value}>{a.label}</option>
+            ))}
+          </select>
+        )}
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products" className={selectClass}>
           {SORTS.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>

@@ -8,6 +8,7 @@ import PayNowButton from "@/components/orders/PayNowButton";
 import ClearCartIfPaid from "@/components/orders/ClearCartIfPaid";
 import { getOrderByReference } from "@/lib/server/orders";
 import { formatNaira } from "@/lib/utils/format";
+import { amountPaidOf, balanceDueOf, hasPaidSomething, isPartPlan } from "@/lib/utils/orderPayment";
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/lib/utils/orderStatus";
 import { buildOrderMessage } from "@/lib/utils/orderMessage";
 import { whatsappLink } from "@/lib/utils/whatsapp";
@@ -18,7 +19,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-function shippingText(order) {
+function waybillText(order) {
   const status = order.deliveryFeeStatus || "to_be_confirmed";
   if (status === "awaiting_payment") return `${formatNaira(order.deliveryFee)} (to be paid)`;
   if (status === "paid") return `${formatNaira(order.deliveryFee)} (paid)`;
@@ -40,8 +41,15 @@ export default async function OrderPage({ params }) {
   const feeStatus = order.deliveryFeeStatus || "to_be_confirmed";
   const paymentStatus = order.paymentStatus || "pending";
   const cancelled = order.fulfillmentStatus === "cancelled";
-  const paid = paymentStatus === "success";
+  const paid = paymentStatus === "success"; // everything for the items is paid
+  const partPaid = paymentStatus === "partial"; // the deposit is paid, the balance is not
+  const received = hasPaidSomething(order); // at least the deposit is in
+  const partPlan = isPartPlan(order) && Number(order.depositTotal) > 0;
+  const amountPaid = amountPaidOf(order);
+  const balanceDue = balanceDueOf(order);
   const shippingPayable = paid && feeStatus === "awaiting_payment" && !cancelled;
+  // The waybill fee is locked until the balance on the items is paid
+  const shippingLocked = partPaid && !cancelled && (feeStatus === "awaiting_payment" || feeStatus === "to_be_confirmed");
 
   // WhatsApp links for the customer to send the order details to the business
   const message = buildOrderMessage(order, {
@@ -56,7 +64,7 @@ export default async function OrderPage({ params }) {
   return (
     <Container className="max-w-3xl py-10">
       <RememberOrder reference={order.reference} />
-      {paid && <ClearCartIfPaid reference={order.reference} />}
+      {received && <ClearCartIfPaid reference={order.reference} />}
 
       <p className="text-xs uppercase tracking-[0.2em] text-accent">Order summary</p>
       <h1 className="mt-2 font-serif text-3xl sm:text-4xl">Order {order.reference}</h1>
@@ -74,10 +82,26 @@ export default async function OrderPage({ params }) {
       </div>
 
       {/* Payment for the items */}
-      {paid ? (
+      {partPaid && !cancelled ? (
+        <section className="mt-8 border border-blue-300 bg-blue-50 p-5 text-sm text-blue-900">
+          <p className="font-medium">
+            Deposit of {formatNaira(amountPaid)} received{order.paidAt ? ` on ${formatWhen(order.paidAt)}` : ""}.
+          </p>
+          <p className="mt-1">Your items are reserved. The balance of {formatNaira(balanceDue)} is still to pay.</p>
+          <div className="mt-5">
+            <PayNowButton reference={order.reference} totalLabel={formatNaira(balanceDue)} purpose="balance" />
+          </div>
+          <p className="mt-3 text-xs text-blue-900/80">
+            You pay the balance in one payment. Your waybill fee can only be paid after the balance is paid in full.
+          </p>
+        </section>
+      ) : paid ? (
         <section className="mt-8 border border-green-300 bg-green-50 p-5 text-sm text-green-900">
-          <p className="font-medium">Payment received{order.paidAt ? ` on ${formatWhen(order.paidAt)}` : ""}.</p>
-          <p className="mt-1">Thank you. We'll be in touch about shipping for your location.</p>
+          <p className="font-medium">
+            {partPlan ? "Paid in full" : "Payment received"}
+            {(order.fullyPaidAt || order.paidAt) ? ` on ${formatWhen(order.fullyPaidAt || order.paidAt)}` : ""}.
+          </p>
+          <p className="mt-1">Thank you. We'll be in touch when your order arrives in Nigeria so you can pay the waybill fee.</p>
         </section>
       ) : cancelled ? (
         <section className="mt-8 border border-border bg-white p-5 text-sm text-muted">
@@ -94,22 +118,52 @@ export default async function OrderPage({ params }) {
               You can try again below.
             </p>
           )}
-          <p className="mt-3 text-sm text-muted">
-            Pay the items total of <strong className="text-foreground">{formatNaira(order.subtotal)}</strong> now.
-            Shipping is confirmed and paid separately.
-          </p>
-          <div className="mt-5">
-            <PayNowButton reference={order.reference} totalLabel={formatNaira(order.subtotal)} />
-          </div>
+          {partPlan ? (
+            <>
+              <p className="mt-3 text-sm text-muted">
+                You chose part payment. Pay the deposit of{" "}
+                <strong className="text-foreground">{formatNaira(order.depositTotal)}</strong> now and the balance of{" "}
+                <strong className="text-foreground">{formatNaira(Number(order.subtotal) - Number(order.depositTotal))}</strong>{" "}
+                later from this page. Shipping is included in the price. A waybill fee is paid separately after your
+                order arrives in Nigeria, and only once the balance is paid.
+              </p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <PayNowButton
+                  reference={order.reference}
+                  totalLabel={formatNaira(order.depositTotal)}
+                  purpose="deposit"
+                />
+                <PayNowButton
+                  reference={order.reference}
+                  totalLabel={formatNaira(order.subtotal)}
+                  purpose="items"
+                  outline
+                  showNote={false}
+                  label={`Or pay in full ${formatNaira(order.subtotal)}`}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-sm text-muted">
+                Pay the items total of <strong className="text-foreground">{formatNaira(order.subtotal)}</strong> now.
+                Shipping is included in the price. A waybill fee is paid separately after your order arrives in
+                Nigeria.
+              </p>
+              <div className="mt-5">
+                <PayNowButton reference={order.reference} totalLabel={formatNaira(order.subtotal)} />
+              </div>
+            </>
+          )}
         </section>
       )}
 
-      {/* Shipping payment */}
+      {/* Waybill fee payment */}
       {shippingPayable && (
         <section className="mt-6 border border-gold bg-white p-5">
-          <h2 className="font-serif text-xl">Pay your shipping fee</h2>
+          <h2 className="font-serif text-xl">Pay your waybill fee</h2>
           <p className="mt-3 text-sm text-muted">
-            Your shipping fee for {customer.city}, {customer.state} is{" "}
+            Your waybill fee for {customer.city}, {customer.state} is{" "}
             <strong className="text-foreground">{formatNaira(order.deliveryFee)}</strong>. This is separate from the
             payment for your items.
           </p>
@@ -123,8 +177,19 @@ export default async function OrderPage({ params }) {
         </section>
       )}
 
+      {shippingLocked && (
+        <section className="mt-6 border border-border bg-white p-5 text-sm text-muted">
+          <h2 className="font-serif text-xl text-foreground">Waybill fee</h2>
+          <p className="mt-3">
+            {feeStatus === "awaiting_payment"
+              ? `Your waybill fee of ${formatNaira(order.deliveryFee)} is ready, but it can only be paid after the balance on your items (${formatNaira(balanceDue)}) is paid in full. Pay the balance above first.`
+              : "Your waybill fee can only be paid after the balance on your items is paid in full."}
+          </p>
+        </section>
+      )}
+
       {/* WhatsApp: send the order details to the business */}
-      {paid && (
+      {received && (
         <section className="mt-6 border border-border bg-white p-5">
           <h2 className="font-serif text-xl">Send your order details on WhatsApp</h2>
           <p className="mt-2 text-sm text-muted">
@@ -180,17 +245,42 @@ export default async function OrderPage({ params }) {
             <dt className="text-muted">Items total</dt>
             <dd className="font-medium">{formatNaira(order.subtotal)}</dd>
           </div>
+          {partPlan && (
+            <>
+              <div className="flex justify-between">
+                <dt className="text-muted">Deposit</dt>
+                <dd>
+                  {formatNaira(order.depositTotal)}
+                  {received ? " (paid)" : ""}
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted">Balance</dt>
+                <dd>
+                  {formatNaira(Number(order.subtotal) - Number(order.depositTotal))}
+                  {paid ? " (paid)" : " (to pay later)"}
+                </dd>
+              </div>
+            </>
+          )}
+          {received && (
+            <div className="flex justify-between">
+              <dt className="text-muted">Paid so far</dt>
+              <dd className="font-medium">{formatNaira(amountPaid)}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
-            <dt className="text-muted">Shipping</dt>
-            <dd>{shippingText(order)}</dd>
+            <dt className="text-muted">Waybill fee</dt>
+            <dd>{waybillText(order)}</dd>
           </div>
         </dl>
 
         {(feeStatus === "to_be_confirmed" || feeStatus === "awaiting_payment") && (
           <p className="mt-3 text-xs text-muted">
-            Shipping depends on your location and is paid separately from your items.{" "}
+            Shipping is included in the price of your items. The waybill fee depends on your location and is paid
+            separately.{" "}
             {feeStatus === "to_be_confirmed"
-              ? "We'll contact you on the phone number you gave to confirm it, and you'll be able to pay it here."
+              ? "We'll contact you on the phone number you gave once your order arrives in Nigeria, and you'll be able to pay it here."
               : paid
                 ? ""
                 : "You can pay it here once your items are paid."}

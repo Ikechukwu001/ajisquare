@@ -63,6 +63,8 @@ products.forEach((p, i) => {
   if (!p?.inStock && !p?.preorder) problems.push(`${label}: needs "inStock", "preorder", or both.`);
   if (p?.inStock && !offerOk(p.inStock, false)) problems.push(`${label}: "inStock" needs a whole-naira price and a whole quantity.`);
   if (p?.preorder && !offerOk(p.preorder, true)) problems.push(`${label}: "preorder" needs a whole-naira price (quantity can be null for no limit).`);
+  if (p?.depositAmount != null && (!isWhole(p.depositAmount, 1) || !p?.preorder || p.depositAmount >= p.preorder.price))
+    problems.push(`${label}: "depositAmount" must be a whole-naira amount below the pre-order price.`);
   if (!isWhole(p?.minOrderQty, 1) || p.minOrderQty > 99) problems.push(`${label}: "minOrderQty" must be 1 to 99.`);
   if (!isList(p?.colors ?? []) || !isList(p?.sizes ?? [])) problems.push(`${label}: "colors" and "sizes" must be lists of words.`);
   if (!IMAGE_PATTERN.test(p?.image || "")) problems.push(`${label}: "image" must look like /products/name.jpg`);
@@ -117,8 +119,16 @@ for (const p of products) {
     // Untouched = created by this script and not changed since (an admin edit or a sale changes updatedAt)
     const untouched = d.importedAt && d.updatedAt && d.importedAt.isEqual(d.updatedAt);
     if (!untouched) {
-      stats.skipped++;
-      console.log(`  skipped   ${p.name} (changed in the admin or already sold)`);
+      // Nothing else is changed, but a missing part-payment deposit is filled in from the file
+      const missingDeposit = d.depositAmount == null && p.depositAmount != null && p.preorder && d.preorderEnabled !== false;
+      if (missingDeposit && p.depositAmount < (d.preorderPrice ?? p.preorder.price)) {
+        stats.skipped++;
+        console.log(`  deposit   ${p.name} (kept your edits, added the ₦${p.depositAmount.toLocaleString()} deposit)`);
+        if (!dryRun) batch.update(existing.ref, { depositAmount: p.depositAmount });
+      } else {
+        stats.skipped++;
+        console.log(`  skipped   ${p.name} (changed in the admin or already sold)`);
+      }
       continue;
     }
   }
@@ -142,6 +152,7 @@ for (const p of products) {
     preorderPrice: o ? o.price : null,
     preorderPriceUsd: o ? (o.priceUsd ?? null) : null,
     preorderQty: o ? (o.quantity ?? null) : null,
+    depositAmount: o && p.depositAmount != null ? p.depositAmount : null,
     minOrderQty: p.minOrderQty,
     image: hasImage ? p.image : PLACEHOLDER,
     images: (p.images || []).filter(fileExists),

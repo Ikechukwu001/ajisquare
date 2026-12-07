@@ -13,10 +13,17 @@ import {
 import { getSavedReferences, keepOnly, removeReference } from "@/lib/utils/orderHistory";
 
 function feeText(order) {
-  if (order.deliveryFeeStatus === "awaiting_payment") return `Shipping: ${formatNaira(order.deliveryFee)} to pay`;
-  if (order.deliveryFeeStatus === "paid") return `Shipping: ${formatNaira(order.deliveryFee)} paid`;
-  if (order.deliveryFeeStatus === "waived") return "Shipping: free";
-  return "Shipping: to be confirmed";
+  if (order.deliveryFeeStatus === "awaiting_payment") return `Waybill fee: ${formatNaira(order.deliveryFee)} to pay`;
+  if (order.deliveryFeeStatus === "paid") return `Waybill fee: ${formatNaira(order.deliveryFee)} paid`;
+  if (order.deliveryFeeStatus === "waived") return "Waybill fee: none";
+  return "Waybill fee: to be confirmed";
+}
+
+// What is still owed on the items, shown under a part-paid order
+function balanceText(order) {
+  if (order.paymentStatus !== "partial") return "";
+  const left = Math.max(0, (order.subtotal || 0) - (order.amountPaid || 0));
+  return `Paid ${formatNaira(order.amountPaid)} of ${formatNaira(order.subtotal)}. Balance to pay: ${formatNaira(left)}`;
 }
 
 export default function MyOrders() {
@@ -108,6 +115,7 @@ export default function MyOrders() {
                 {FULFILLMENT_LABELS[o.fulfillmentStatus] || o.fulfillmentStatus}
               </StatusBadge>
             </div>
+            {balanceText(o) && <p className="mt-2 text-xs font-medium text-blue-800">{balanceText(o)}</p>}
             <p className="mt-2 text-xs text-muted">{feeText(o)}</p>
           </Link>
           <div className="border-t border-border px-4 py-2 text-right">

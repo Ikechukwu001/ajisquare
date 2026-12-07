@@ -25,7 +25,8 @@ export default function TermsPage() {
           <li>Prices are in Nigerian Naira. Any US Dollar price shown is for reference only. You always pay in Naira.</li>
           <li>You pay the full amount for your items before we begin procurement.</li>
           <li>
-            Shipping is calculated and paid separately. See{" "}
+            Shipping is included in the price of each item. A separate waybill fee, paid after your order arrives in
+            Nigeria, covers sending it on to you. See{" "}
             <Link href="/delivery-and-shipping">Delivery and shipping</Link>.
           </li>
           <li>Payments are processed securely by Paystack. Your payment fees, if shown at checkout, are part of the amount you pay.</li>

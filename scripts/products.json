@@ -1,75 +1,386 @@
 {
   "categories": [
-    { "id": "fabrics-and-textiles", "name": "Fabrics and Textiles", "order": 1, "image": "" },
-    { "id": "sewing-tools-and-equipment", "name": "Sewing Tools and Equipment", "order": 2, "image": "" },
-    { "id": "fashion-accessories", "name": "Fashion Accessories", "order": 3, "image": "" },
-    { "id": "fashion-business-equipment", "name": "Fashion Business Equipment", "order": 4, "image": "" }
+    {
+      "id": "fabrics-and-textiles",
+      "name": "Fabrics and Textiles",
+      "order": 1,
+      "image": ""
+    },
+    {
+      "id": "sewing-tools-and-equipment",
+      "name": "Sewing Tools and Equipment",
+      "order": 2,
+      "image": ""
+    },
+    {
+      "id": "fashion-accessories",
+      "name": "Fashion Accessories",
+      "order": 3,
+      "image": ""
+    },
+    {
+      "id": "fashion-business-equipment",
+      "name": "Fashion Business Equipment",
+      "order": 4,
+      "image": ""
+    },
+    {
+      "id": "packaging-supplies",
+      "name": "Packaging Supplies",
+      "order": 5,
+      "image": ""
+    },
+    {
+      "id": "kitchen-and-cookware",
+      "name": "Kitchen and Cookware",
+      "order": 6,
+      "image": ""
+    },
+    {
+      "id": "solar-and-home-appliances",
+      "name": "Solar and Home Appliances",
+      "order": 7,
+      "image": ""
+    },
+    {
+      "id": "fitness-equipment",
+      "name": "Fitness Equipment",
+      "order": 8,
+      "image": ""
+    }
   ],
   "products": [
     {
-      "name": "BBL Full Body Mannequin",
+      "name": "Electroplated Gold Mannequin",
       "category": "fashion-business-equipment",
-      "description": "BBL full body mannequin. Shipping fee: ₦50,000, paid separately after you order.",
-      "image": "/products/bbl-full-body-mannequin.jpeg",
-      "inStock": { "price": 142000, "priceUsd": null, "quantity": 0 },
-      "preorder": null,
+      "description": "Add a luxurious and premium touch to your fashion display with this stunning electroplated gold mannequin.\n\nDesigned with a beautifully sculpted female figure, defined bust, slim waist and curvy hips, it is perfect for showcasing dresses, ready-to-wear outfits and fashion collections.\n\nFeatures:\n• Premium electroplated mirror-gold finish.\n• Elegant, glossy and reflective surface.\n• Beautifully sculpted female body.\n• Defined bust, waist and hips.\n• Durable gold-finished metal stand.\n• Ideal for boutiques, fashion studios, showrooms and luxury clothing displays.",
+      "image": "/products/electroplated-gold-mannequin.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 195000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 120000,
       "minOrderQty": 1,
       "sizes": [],
       "colors": [],
       "featured": true,
-      "available": false
+      "available": true
     },
     {
-      "name": "BBL Gold Mannequin (Half Body)",
+      "name": "BBL Full Body Gold Mannequin",
+      "slug": "bbl-full-body-mannequin",
       "category": "fashion-business-equipment",
-      "description": "BBL gold mannequin, half body. Shipping fee: ₦40,000, paid separately after you order.",
-      "image": "/products/bbl-gold-mannequin-half-body.jpeg",
-      "inStock": { "price": 85000, "priceUsd": null, "quantity": 0 },
-      "preorder": null,
+      "description": "Make your fashion displays stand out with this elegant, full-body BBL mannequin. Designed with a curvy silhouette, defined bust, slim waist and fuller hips, it beautifully showcases outfits and highlights garment fitting.\n\nFeatures:\n• Premium glossy gold finish.\n• Full-body female mannequin with head and facial-less design.\n• Curvy BBL body structure.\n• Beautifully defined bust, waist and hips.\n• Realistic body proportions with elegant posing.\n• Ideal for boutiques, fashion studios, showrooms and ready-to-wear displays.",
+      "image": "/products/bbl-full-body-mannequin.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 190000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 120000,
       "minOrderQty": 1,
       "sizes": [],
       "colors": [],
-      "featured": false,
-      "available": false
+      "featured": true,
+      "available": true
     },
     {
       "name": "Fully Pinnable Dress Form",
       "category": "fashion-business-equipment",
-      "description": "Fully pinnable dress form. In stock: shipping fee is ₦35,000, paid separately after you order. Pre-order: the price excludes shipping, which is paid when the item arrives in Nigeria and is around ₦40,000 to ₦50,000.",
+      "description": "A premium, fully pinnable dress form designed for professional fashion designers, tailors and fashion academies.\n\nPerfect for garment construction, pattern development, draping, fitting and displaying finished outfits. Its elegant body shape and fabric-covered surface make it a practical addition to any fashion studio.\n\nFeatures:\n• Fully pinnable fabric-covered surface.\n• Available in black and cream lace finishes.\n• Elegant, well-defined body shape.\n• Wooden neck cap and matching wooden stand.\n• Suitable for draping, pinning, fitting and garment construction.\n• Ideal for fashion schools, tailoring studios and professional designers.",
       "image": "/products/fully-pinnable-dress-form.jpeg",
-      "inStock": { "price": 62000, "priceUsd": null, "quantity": 0 },
-      "preorder": { "price": 110000, "priceUsd": null, "quantity": null },
+      "inStock": null,
+      "preorder": {
+        "price": 97000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 50000,
       "minOrderQty": 1,
       "sizes": [],
-      "colors": [],
+      "colors": [
+        "Black",
+        "Cream lace"
+      ],
       "featured": true,
-      "available": false
+      "available": true
     },
     {
       "name": "Fully Pinnable BBL Dress Form",
       "category": "fashion-business-equipment",
-      "description": "Fully pinnable BBL dress form, sourced after you order. The price excludes shipping, which is paid when the item arrives in Nigeria and is around ₦110,000.",
+      "description": "A premium, fully pinnable BBL dress form designed for professional fashion designers, tailors and fashion academies.\n\nFeaturing a beautifully sculpted curvy silhouette, defined bust, slim waist and fuller hips, this dress form is perfect for creating, fitting and displaying garments designed for curvy body shapes.\n\nFeatures:\n• Fully pinnable velvet-covered surface.\n• Curvy BBL body structure.\n• Defined bust, slim waist and fuller hips.\n• Elegant wooden neck cap.\n• Strong, adjustable wooden tripod stand.\n• Suitable for pattern development, draping, pinning and garment construction.\n• Ideal for fashion studios, tailoring workshops and fashion academies.",
       "image": "/products/fully-pinnable-bbl-dress-form.jpeg",
       "inStock": null,
-      "preorder": { "price": 70000, "priceUsd": null, "quantity": null },
+      "preorder": {
+        "price": 110000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 60000,
       "minOrderQty": 1,
       "sizes": [],
       "colors": [],
       "featured": false,
-      "available": false
+      "available": true
     },
     {
-      "name": "Electroplated Gold Mannequin",
-      "category": "fashion-business-equipment",
-      "description": "Electroplated gold mannequin. Shipping is within ₦40,000, paid separately after you order.",
-      "image": "/products/electroplated-gold-mannequin.jpeg",
-      "inStock": { "price": 150000, "priceUsd": null, "quantity": 0 },
-      "preorder": null,
+      "name": "PE Zipper Bags 30 × 40 cm (100 pieces)",
+      "category": "packaging-supplies",
+      "description": "Transparent PE zipper bags, ideal for neat, secure and convenient packaging and storage. Perfect for fashion businesses, clothing packaging, ready-to-wear brands, boutiques and general storage.\n\nProduct details:\n• Size: 30 × 40 cm (medium)\n• Quantity: 100 pieces\n• Material: Polyethylene (PE)\n• Closure: Reusable zipper seal\n\nKey features:\n• Durable and lightweight packaging material.\n• Convenient zipper closure for easy opening and sealing.\n• Reusable for multiple storage purposes.\n• Suitable for packaging clothes, fashion accessories and other lightweight items.\n\nPackage contents: 100 pieces of PE zipper bags (30 × 40 cm).",
+      "image": "/products/pe-zipper-bags-30x40.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 18000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 10000,
       "minOrderQty": 1,
       "sizes": [],
       "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Transparent OPP Resealable Bags 32 × 45 cm Medium (100 pieces)",
+      "category": "packaging-supplies",
+      "description": "Medium size, 32 × 45 cm. Suitable for shirts, tops and regular ready-to-wear pieces.\n\nGive your ready-to-wear pieces a neat, professional and premium presentation with crystal-clear transparent OPP glass nylon bags. Perfect for fashion designers, clothing brands, boutiques and ready-to-wear businesses.\n\nPrice is for 100 pieces.\n\nProduct features:\n• Crystal-clear transparent OPP material\n• Self-adhesive resealable sealing strip\n• Neat and professional packaging finish\n• Allows easy visibility of packaged clothing\n• Lightweight and convenient for storage and delivery",
+      "image": "/products/opp-nylon-bags-32x45-medium.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 3500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 2500,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Transparent OPP Resealable Bags 45 × 60 cm Extra Large (100 pieces)",
+      "category": "packaging-supplies",
+      "description": "Extra large size, 45 × 60 cm. Suitable for bigger dresses, gowns and voluminous dresses and outfits.\n\nGive your ready-to-wear pieces a neat, professional and premium presentation with crystal-clear transparent OPP glass nylon bags. Perfect for fashion designers, clothing brands, boutiques and ready-to-wear businesses.\n\nPrice is for 100 pieces.\n\nProduct features:\n• Crystal-clear transparent OPP material\n• Self-adhesive resealable sealing strip\n• Neat and professional packaging finish\n• Allows easy visibility of packaged clothing\n• Lightweight and convenient for storage and delivery",
+      "image": "/products/opp-nylon-bags-45x60-extra-large.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 6500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 4500,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland Stainless Steel Cookware Set HR1102-1",
+      "category": "kitchen-and-cookware",
+      "description": "A stylish and practical cookware collection for everyday family cooking.\n\nBrand: Haus Roland\nModel: HR1102-1\n\nFeatures:\n• 201 stainless steel body.\n• Stainless steel lids.\n• Multi-layered base.\n• Non-stick frying pan with lid.\n• 3-litre stainless steel whistling kettle.\n\nSet includes: 5 cooking pots, 1 frying pan and 1 kettle.",
+      "image": "/products/haus-roland-hr1102-1-cookware-set.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 115000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 80000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland Stainless Steel Cookware Set HR1112-1",
+      "category": "kitchen-and-cookware",
+      "description": "Elegant and durable cookware set designed for everyday family cooking.\n\nModel: HR1112-1\n\nFeatures:\n• 201 stainless steel body.\n• 0.6mm body thickness.\n• Matching stainless steel lids.\n• Mirror and satin-polished finishing.\n• Stainless steel handles.\n• Suitable for family cooking.\n\nPot sizes and capacities:\n• 16cm – 1.8L\n• 20cm – 2.7L\n• 24cm – 3.1L\n• 24cm – 3.6L\n• Frying pan: 24cm – 5.4L (without lid)\n\nWhat's included: 4 saucepans with lids and 1 frying pan.",
+      "image": "/products/haus-roland-hr1112-1-cookware-set.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 77000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 60000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland Stainless Steel Casserole Set HR1123-1",
+      "category": "kitchen-and-cookware",
+      "description": "Upgrade your kitchen with this elegant 4-piece casserole set featuring durable 201 stainless steel, 0.4mm body thickness, glass lids and stylish black handles.\n\nModel: HR1123-1\nMaterial: 201 stainless steel\n\nPot sizes and capacities:\n• 16 × 9.5cm – 1.9L\n• 18 × 10.5cm – 2.7L\n• 20 × 11.5cm – 3.6L\n• 24 × 13.5cm – 6.1L\n\nWhat's included: 4 casseroles with glass lids.",
+      "image": "/products/haus-roland-hr1123-1-casserole-set.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 55000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 35000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland HR189-1 Non-Stick Cookware Set",
+      "category": "kitchen-and-cookware",
+      "description": "Upgrade your kitchen with this elegant cookware set featuring durable aluminium die-cast construction, non-stick interiors, glass lids and heat-resistant handles.\n\nModel: HR189-1\n\nPot sizes:\n• 3.3L saucepan\n• 5.6L saucepan\n• 8.3L saucepan\n• 3.7L frying pan\n\nIncludes 2 silicone kitchen utensils.",
+      "image": "/products/haus-roland-hr189-1-nonstick-cookware-set.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 93500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 70000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland HR132-2 Aluminium Non-Stick Cookware Set",
+      "category": "kitchen-and-cookware",
+      "description": "Haus Roland aluminium non-stick cookware set.\n\nModel: HR132-2\n\nProduct details:\n• Material: 6mm aluminium die-cast body\n• Interior: Non-stick coating\n• Lids: Glass lids\n• Bottom: Capsule bottom\n\nPot sizes:\n• 20cm – 3.3L\n• 24cm – 5.6L\n• 28cm – 8.3L\n• 32cm – 12L\n• 28cm casserole – 5.2L\n• 30cm fish pot – 4.9L\n• 36cm bakeware – 7.6L",
+      "image": "/products/haus-roland-hr132-2-nonstick-cookware-set.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 189000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 140000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Haus Roland HRS1105-4 Stainless Steel Casserole Pot",
+      "category": "kitchen-and-cookware",
+      "description": "Triply stainless steel casserole pot with a mirror-polished exterior and a satin-polished interior with a measurement scale.\n\nModel: HRS1105-4\n\nProduct details:\n• Capacity: 5.4L\n• Size: 24 × 12cm\n• Material: Triply stainless steel\n• Thickness: 2.0mm\n• Exterior: Mirror polish\n• Interior: Satin polish with measurement scale\n• Lid: T-flat glass lid\n• Handle: Stainless steel wire handles",
+      "image": "/products/haus-roland-hrs1105-4-casserole-pot.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 32000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 20000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "FS-168 16-Inch Solar Standing Fan",
+      "category": "solar-and-home-appliances",
+      "description": "Enjoy convenient cooling without depending entirely on public electricity. Can be charged with solar energy or the supplied adapter.\n\nProduct features:\n• Model: FS-168\n• Fan size: 16 inches\n• Motor power: 15W\n• Solar panel: 12W monocrystalline silicon A-panel (9V)\n• Battery: 7.4V rechargeable lithium battery\n• Battery capacity: 4,400mAh\n• Speed settings: 3 adjustable speed levels\n• Operating time: up to 8–10 hours, depending on the speed setting\n• Charging time: approximately 4–6 hours\n• Charging options: solar charging and 9V 2A adapter charging\n• Height: 120cm\n• Width: 43cm\n• Solar panel dimensions: 35 × 29cm\n• Colour: White\n\nWhy choose this fan?\n• Solar-powered charging option.\n• Rechargeable battery for backup cooling.\n• Three adjustable speed levels.\n• Compact design suitable for different spaces.\n• Can be charged using solar energy or the supplied adapter.",
+      "image": "/products/fs-168-solar-standing-fan.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 44500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 25000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [
+        "White"
+      ],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "FS-198 18-Inch Solar Standing Fan",
+      "category": "solar-and-home-appliances",
+      "description": "Enjoy convenient cooling with the FS-198 18-Inch Solar Standing Fan. Designed for homes, offices and other spaces, this solar-powered fan combines efficient performance, rechargeable battery power and convenient control options.\n\nProduct specifications:\n• Model: FS-198\n• Fan size: 18 inches\n• Motor: 25W 755 motor\n• Solar panel: 30W monocrystalline solar panel (13V)\n• Battery: 11.1V / 6 × 2400mAh ternary lithium battery\n• Charging time: 4–6 hours\n• Speed settings: 3 adjustable speed levels\n• Control: remote control and manual button operation\n• Display: speed/gear display\n• Charging indicator: yes\n• Night light: built-in, with weak and strong lighting options\n• USB port: available for USB charging\n• Fan height: 133cm\n• Fan width: 50cm\n• Solar panel dimensions: 40 × 35cm\n• Colour: White\n\nKey features:\n• Solar-powered operation with rechargeable battery.\n• Three adjustable speed settings.\n• Remote control for convenient operation.\n• Manual control buttons on the fan.\n• Built-in night light.\n• USB charging port.\n• Battery charging indicator.\n• Long-lasting performance depending on usage and speed settings.\n\nPackage: 1 solar standing fan set. Carton 51 × 15.5 × 56cm, gross weight 6.2kg.",
+      "image": "/products/fs-198-solar-standing-fan.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 57500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 30000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [
+        "White"
+      ],
       "featured": true,
-      "available": false
+      "available": true
+    },
+    {
+      "name": "Foldable Electric Walking Treadmill",
+      "category": "fitness-equipment",
+      "description": "Stay active and keep fit from the comfort of your home with this compact foldable electric walking treadmill.\n\nDesigned for convenient home workouts, it is suitable for walking and everyday fitness routines. Its foldable design makes storage easier when not in use.\n\nProduct features:\n• Maximum user weight capacity: 120kg\n• Foldable design for convenient storage\n• Digital display and control panel\n• Safety emergency stop key\n• Spacious walking belt\n• Compact design for home use\n• Easy-to-use electric operation\n\nA convenient way to make daily fitness part of your lifestyle!",
+      "image": "/products/foldable-electric-walking-treadmill.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 250000,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": 150000,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "Japan-Made Heavy-Duty Industrial Sewing Machine",
+      "category": "sewing-tools-and-equipment",
+      "description": "Condition: fairly used heavy-duty machine. Comes with a brand-new frame and motor.\n\nLooking for a premium heavy-duty industrial sewing machine at a more accessible price? This Japan-made machine is a neatly used unit, carefully selected for buyers looking for a quality industrial sewing solution.\n\nIt comes with:\n• Brand-new motor\n• Brand-new machine frame\n• New components and accessories, except the needle\n• Heavy-duty industrial construction\n\nWhy consider this machine? You get a neatly used heavy-duty machine with a brand-new motor and frame, offering an opportunity to own a premium Japan-made industrial sewing machine without paying the price of an entirely new unit.\n\nImportant purchase information:\n• The machine is used, not brand new.\n• Motor and frame are brand new.\n• Shipping is not included in the displayed price.\n• Shipping charges will be confirmed upon arrival in Nigeria.\n• These machines are shipped out in batches of every 20 units purchased.",
+      "image": "/products/japan-heavy-duty-industrial-sewing-machine.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 238900,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": null,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
+    },
+    {
+      "name": "JUKI MO-6714S Premium-Grade 4-Thread Overlock Machine",
+      "category": "sewing-tools-and-equipment",
+      "description": "Get professional finishing with this premium-grade JUKI industrial overlock machine, carefully sourced for fashion professionals, garment manufacturers and fashion businesses.\n\nThis is a neatly used machine in excellent condition, offering an opportunity to own a premium industrial sewing machine at a more accessible price.\n\nDetails:\n• Condition: highest-grade, fairly used\n• Brand: JUKI\n• Model: MO-6714S\n• Type: 4-thread industrial overlock machine\n\nWhat makes this machine special?\n• Brand-new motor\n• Brand-new machine frame\n• New components and accessories\n• Premium-grade machine selection\n• Four-thread industrial overlock functionality\n\nImportant information:\n• Machine is fairly used, not brand new.\n• Motor and frame are brand new.\n• Shipping is not included in the displayed price. Shipping charges will be determined upon arrival in Nigeria.",
+      "image": "/products/juki-mo-6714s-overlock-machine.jpeg",
+      "inStock": null,
+      "preorder": {
+        "price": 361500,
+        "priceUsd": null,
+        "quantity": null
+      },
+      "depositAmount": null,
+      "minOrderQty": 1,
+      "sizes": [],
+      "colors": [],
+      "featured": false,
+      "available": true
     }
   ]
 }

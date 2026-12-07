@@ -10,26 +10,34 @@ export default function DeliveryAndShippingPage() {
   return (
     <PolicyPage
       title="Delivery and shipping"
-      intro="How your order gets from our suppliers to you, and how shipping is charged."
+      intro="How your order gets from our suppliers to you, and what the waybill fee is."
     >
-      <PolicySection title="Two separate payments">
+      <PolicySection title="Shipping is included in the price">
         <p>
-          When you place an order, you first pay the full amount for your items online, in Naira. Shipping is not
-          included in that amount. It is calculated separately and paid separately.
+          The price you see on each product already includes shipping, so there is no separate shipping charge when you
+          check out. Once your order arrives in Nigeria, you pay a waybill fee to have it sent on to you.
         </p>
         <ul>
-          <li>Pay for your items from your order page, using Paystack.</li>
+          <li>
+            Pay for your items from your order page, using Paystack. Where a product offers part payment, you can pay a
+            deposit first and the balance later.
+          </li>
           <li>We confirm your order and begin procurement.</li>
-          <li>We work out your shipping fee and contact you on the phone number you gave at checkout.</li>
-          <li>Your shipping fee appears on your order page, where you can pay it online in Naira.</li>
-          <li>We arrange delivery once your shipping fee has been paid, and keep you updated.</li>
+          <li>Your order is shipped to Nigeria.</li>
+          <li>When it arrives, we confirm your waybill fee and contact you on the phone number you gave at checkout.</li>
+          <li>
+            Your waybill fee appears on your order page, where you can pay it online in Naira. It can only be paid
+            once your items are paid in full, so if you paid a deposit, pay the balance first.
+          </li>
+          <li>We send your order on to you once the waybill fee has been paid, and keep you updated.</li>
         </ul>
       </PolicySection>
 
-      <PolicySection title="How your shipping fee is worked out">
+      <PolicySection title="How your waybill fee is worked out">
         <p>
-          Shipping depends on where your goods are going, how big and heavy they are, and how they are sent. That is
-          why it is not a single fixed price. Sometimes shipping is free, and if so we'll tell you.
+          The waybill fee is the cost of sending your goods on from where they arrive in Nigeria to your location. It
+          depends on where your goods are going, how big and heavy they are, and how they are sent. That is why it is
+          not a single fixed price. Sometimes there is no waybill fee, and if so we'll tell you.
         </p>
       </PolicySection>
 
@@ -38,14 +46,15 @@ export default function DeliveryAndShippingPage() {
         {deliveryTimeframe ? (
           <p>{deliveryTimeframe}</p>
         ) : (
-          <p>We'll tell you the expected delivery timing when we confirm your shipping.</p>
+          <p>We'll tell you the expected delivery timing when we confirm your waybill fee.</p>
         )}
       </PolicySection>
 
       <PolicySection title="Pre-orders and bulk procurement">
         <p>
-          Pre-order items and bulk procurement orders are sourced for you after payment, so they take longer than
-          items we already have in stock.
+          Every product is a pre-order. It is sourced and shipped for you after payment, so it takes longer than buying
+          something we already have. Bulk procurement orders work the same way, except that their shipping is quoted
+          and paid separately.
         </p>
         {procurementTimeframe ? (
           <p>{procurementTimeframe}</p>

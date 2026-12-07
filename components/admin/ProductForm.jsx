@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { getOffers } from "@/lib/utils/product";
+import { STOCK_ENABLED, getOffers } from "@/lib/utils/product";
 
 const inputClass = (error) =>
   `w-full border bg-white px-3 py-2.5 text-sm outline-none focus:border-foreground ${
@@ -30,15 +30,16 @@ export default function ProductForm({ mode, productId, initial, categories }) {
     name: initial?.name ?? "",
     description: initial?.description ?? "",
     // In stock option
-    stockEnabled: initial ? offers.stock.enabled : true,
+    stockEnabled: STOCK_ENABLED ? (initial ? offers.stock.enabled : true) : false,
     price: offers.stock.enabled ? (offers.stock.price ?? "") : "",
     priceUsd: offers.stock.enabled ? (offers.stock.priceUsd ?? "") : "",
     stock: offers.stock.enabled ? offers.stock.quantity : 0,
     // Pre-order option
-    preorderEnabled: initial ? offers.preorder.enabled : false,
+    preorderEnabled: STOCK_ENABLED ? (initial ? offers.preorder.enabled : false) : true,
     preorderPrice: offers.preorder.price ?? "",
     preorderPriceUsd: offers.preorder.priceUsd ?? "",
     preorderQty: offers.preorder.quantity ?? "",
+    depositAmount: initial?.depositAmount ?? "",
     minOrderQty: initial?.minOrderQty ?? 1,
     image: initial?.image ?? "",
     images: (initial?.images ?? []).join("\n"),
@@ -131,14 +132,16 @@ export default function ProductForm({ mode, productId, initial, categories }) {
       {/* How this product can be bought */}
       <div id="options" tabIndex={-1} className="space-y-4">
         <div>
-          <h2 className="font-serif text-xl">How can customers buy this?</h2>
+          <h2 className="font-serif text-xl">{STOCK_ENABLED ? "How can customers buy this?" : "Pre-order price and quantity"}</h2>
           <p className="mt-1 text-xs text-muted">
-            Turn on one or both. Each option has its own price and its own quantity.
+            {STOCK_ENABLED
+              ? "Turn on one or both. Each option has its own price and its own quantity."
+              : "Every product on this site is sold as a pre-order."}
           </p>
           {errors.options && <p role="alert" className="mt-2 text-sm text-red-600">{errors.options}</p>}
         </div>
 
-        {/* In stock */}
+        {STOCK_ENABLED && (
         <section className={cardClass(values.stockEnabled)}>
           <label className="flex items-center gap-3 text-sm font-medium">
             <input
@@ -190,21 +193,24 @@ export default function ProductForm({ mode, productId, initial, categories }) {
             </div>
           )}
         </section>
+        )}
 
         {/* Pre-order */}
         <section className={cardClass(values.preorderEnabled)}>
-          <label className="flex items-center gap-3 text-sm font-medium">
-            <input
-              type="checkbox"
-              checked={values.preorderEnabled}
-              onChange={(e) => setField("preorderEnabled", e.target.checked)}
-              className="h-4 w-4"
-            />
-            Pre-order: we source it after the customer pays
-          </label>
+          {STOCK_ENABLED && (
+            <label className="flex items-center gap-3 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={values.preorderEnabled}
+                onChange={(e) => setField("preorderEnabled", e.target.checked)}
+                className="h-4 w-4"
+              />
+              Pre-order: we source it after the customer pays
+            </label>
+          )}
 
           {values.preorderEnabled && (
-            <div className="mt-5 grid gap-5 sm:grid-cols-3">
+            <div className={`${STOCK_ENABLED ? "mt-5" : ""} grid gap-5 sm:grid-cols-3`}>
               <Field id="preorderPrice" label="Pre-order price in Naira (₦)" hint="e.g. 38000" error={errors.preorderPrice}>
                 <input
                   id="preorderPrice"
@@ -245,6 +251,23 @@ export default function ProductForm({ mode, productId, initial, categories }) {
                   {...aria("preorderQty", true)}
                 />
               </Field>
+
+              <Field
+                id="depositAmount"
+                label="Part-payment deposit per item (₦)"
+                hint="Optional, e.g. 15000. Customers can pay this now and the balance later. Leave blank to require full payment."
+                error={errors.depositAmount}
+              >
+                <input
+                  id="depositAmount"
+                  type="text"
+                  inputMode="numeric"
+                  value={values.depositAmount}
+                  onChange={(e) => setField("depositAmount", e.target.value)}
+                  className={inputClass(errors.depositAmount)}
+                  {...aria("depositAmount", true)}
+                />
+              </Field>
             </div>
           )}
         </section>
@@ -252,7 +275,7 @@ export default function ProductForm({ mode, productId, initial, categories }) {
         <Field
           id="minOrderQty"
           label="Minimum order quantity"
-          hint="Applies to both options. Use 1 if there is no minimum."
+          hint={STOCK_ENABLED ? "Applies to both options. Use 1 if there is no minimum." : "Use 1 if there is no minimum."}
           error={errors.minOrderQty}
         >
           <input

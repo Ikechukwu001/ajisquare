@@ -6,6 +6,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatNaira, formatUsd } from "@/lib/utils/format";
 import {
+  STOCK_ENABLED,
+  getDeposit,
   getMinQty,
   getOffer,
   maxQtyFor,
@@ -36,6 +38,7 @@ export default function AddToCart({ product }) {
 
   const offer = getOffer(product, type);
   const maxQty = maxQtyFor(product, type);
+  const deposit = getDeposit(product, type);
 
   // The limit applies to this option across every size and color already in the cart
   const inCart = items
@@ -77,7 +80,7 @@ export default function AddToCart({ product }) {
           disabled
           className="w-full cursor-not-allowed bg-border py-3.5 text-sm uppercase tracking-wider text-muted"
         >
-          Out of stock
+          {STOCK_ENABLED ? "Out of stock" : "Pre-orders full"}
         </button>
       </div>
     );
@@ -101,6 +104,7 @@ export default function AddToCart({ product }) {
       purchaseType: type,
       price: offer.price,
       priceUsd: offer.priceUsd ?? null,
+      deposit,
       image: product.image || "",
       size,
       color,
@@ -148,6 +152,11 @@ export default function AddToCart({ product }) {
                 </span>
                 <span className="mt-1 block text-lg">{formatNaira(o.price)}</span>
                 {o.priceUsd != null && <span className="block text-xs text-muted">{formatUsd(o.priceUsd)} (reference)</span>}
+                {getDeposit(product, t) != null && (
+                  <span className="mt-1 block text-xs text-muted">
+                    Or pay a {formatNaira(getDeposit(product, t))} deposit now
+                  </span>
+                )}
                 <span className={`mt-1 block text-xs font-medium ${STATUS_COLOR[a.key]}`}>{a.label}</span>
               </button>
             );
@@ -156,6 +165,13 @@ export default function AddToCart({ product }) {
         {type === "preorder" && (
           <p className="mt-3 border border-border bg-white p-3 text-xs text-muted">
             Pre-order items are sourced after you pay. We'll confirm the expected timing with you.
+          </p>
+        )}
+        {type === "preorder" && deposit != null && (
+          <p className="mt-3 border border-border bg-white p-3 text-xs text-muted">
+            <strong className="text-foreground">Part payment available:</strong> pay {formatNaira(deposit)} per item now
+            and the balance of {formatNaira(offer.price - deposit)} later from your order page. Or pay the full{" "}
+            {formatNaira(offer.price)} at once. You choose at checkout.
           </p>
         )}
       </div>

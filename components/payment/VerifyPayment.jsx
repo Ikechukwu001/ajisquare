@@ -38,9 +38,9 @@ export default function VerifyPayment({ reference }) {
     check();
   }, [check]);
 
-  // Once the server has confirmed the payment for the items, those items leave the cart
+  // Once the server has confirmed the payment (or the deposit) for the items, those items leave the cart
   useEffect(() => {
-    if (state.status !== "success" || state.purpose !== "items" || !hydrated) return;
+    if (state.status !== "success" || !["items", "deposit"].includes(state.purpose) || !hydrated) return;
     const pending = getPendingCheckout(state.orderReference);
     if (pending) {
       removePurchased(pending.items);
@@ -49,6 +49,10 @@ export default function VerifyPayment({ reference }) {
   }, [state, hydrated, removePurchased]);
 
   const shipping = state.purpose === "shipping";
+  const deposit = state.purpose === "deposit";
+  const balance = state.purpose === "balance";
+  // Failed deposit or full payments leave the items in the cart. Balance and waybill payments never touch the cart.
+  const cartUntouched = shipping || balance;
   const orderHref = state.orderReference ? `/order/${state.orderReference}` : "/orders";
 
   if (state.status === "checking") {
@@ -65,14 +69,20 @@ export default function VerifyPayment({ reference }) {
     return (
       <div className="py-8 text-center">
         <CheckCircle2 size={44} className="mx-auto text-green-700" />
-        <h1 className="mt-5 font-serif text-3xl">{shipping ? "Shipping payment received" : "Payment received"}</h1>
+        <h1 className="mt-5 font-serif text-3xl">
+          {shipping ? "Waybill fee payment received" : deposit ? "Deposit received" : balance ? "Balance received" : "Payment received"}
+        </h1>
         <p className="mt-2 text-muted">
           {shipping
-            ? `Thank you. Your shipping payment was confirmed for order ${state.orderReference}.`
-            : `Thank you. Your payment was confirmed for order ${state.orderReference}. The items you paid for have been taken out of your cart. We'll contact you about shipping.`}
+            ? `Thank you. Your waybill fee payment was confirmed for order ${state.orderReference}.`
+            : deposit
+              ? `Thank you. Your deposit was confirmed for order ${state.orderReference}, and your items are reserved. The items have been taken out of your cart. You can pay the balance from your order page. Your waybill fee can only be paid after the balance is paid in full.`
+              : balance
+                ? `Thank you. Your balance was confirmed, so order ${state.orderReference} is now paid in full. We'll contact you about your waybill fee when your order arrives in Nigeria.`
+                : `Thank you. Your payment was confirmed for order ${state.orderReference}. The items you paid for have been taken out of your cart. We'll contact you about your waybill fee when your order arrives in Nigeria.`}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink href={orderHref}>View your order</ButtonLink>
+          <ButtonLink href={orderHref}>{deposit ? "View your order and pay the balance" : "View your order"}</ButtonLink>
           <ButtonLink href="/marketplace" variant="outline">Continue shopping</ButtonLink>
         </div>
       </div>
@@ -127,11 +137,11 @@ export default function VerifyPayment({ reference }) {
         </h1>
         <p className="mt-2 text-muted">
           You haven't been charged for this attempt.
-          {shipping ? "" : " Your items are still in your cart."} You can try again from your order.
+          {cartUntouched ? "" : " Your items are still in your cart."} You can try again from your order.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={orderHref}>Try again</ButtonLink>
-          {!shipping && <ButtonLink href="/cart" variant="outline">View cart</ButtonLink>}
+          {!cartUntouched && <ButtonLink href="/cart" variant="outline">View cart</ButtonLink>}
         </div>
       </div>
     );
