@@ -5,13 +5,27 @@ import { policies } from "@/lib/config/policies";
 export const metadata = { title: "Delivery and Shipping" };
 
 export default function DeliveryAndShippingPage() {
-  const { deliveryTimeframe, procurementTimeframe } = policies;
+  const { procurementTimeframe } = policies;
 
   return (
     <PolicyPage
       title="Delivery and shipping"
       intro="How your order gets from our suppliers to you, and what the waybill fee is."
     >
+      <PolicySection title="How long delivery takes">
+        <ul>
+          <li>
+            <strong>Pre-order items:</strong> {policies.preorderTime} to arrive in Nigeria after payment.
+          </li>
+          <li>
+            <strong>Readily available items within Lagos:</strong> {policies.readyLagosTime}.
+          </li>
+          <li>
+            <strong>Readily available items outside Lagos:</strong> {policies.readyOutsideLagosTime}.
+          </li>
+        </ul>
+      </PolicySection>
+
       <PolicySection title="Shipping is included in the price">
         <p>
           The price you see on each product already includes shipping, so there is no separate shipping charge when you
@@ -19,7 +33,7 @@ export default function DeliveryAndShippingPage() {
         </p>
         <ul>
           <li>
-            Pay for your items from your order page, using Paystack. Where a product offers part payment, you can pay a
+            Pay for your items from your order page, through our secure payment partner. Where a product offers part payment, you can pay a
             deposit first and the balance later.
           </li>
           <li>We confirm your order and begin procurement.</li>
@@ -43,16 +57,12 @@ export default function DeliveryAndShippingPage() {
 
       <PolicySection title="Delivery area and timing">
         <p>We currently deliver within Nigeria. Please give a complete, correct address and a working phone number.</p>
-        {deliveryTimeframe ? (
-          <p>{deliveryTimeframe}</p>
-        ) : (
-          <p>We'll tell you the expected delivery timing when we confirm your waybill fee.</p>
-        )}
+        <p>These are estimates. We'll confirm the timing for your order when we contact you.</p>
       </PolicySection>
 
       <PolicySection title="Pre-orders and bulk procurement">
         <p>
-          Every product is a pre-order. It is sourced and shipped for you after payment, so it takes longer than buying
+          A pre-order product is sourced and shipped for you after payment, so it takes longer than buying
           something we already have. Bulk procurement orders work the same way, except that their shipping is quoted
           and paid separately.
         </p>

@@ -29,7 +29,12 @@ export default function TermsPage() {
             Nigeria, covers sending it on to you. See{" "}
             <Link href="/delivery-and-shipping">Delivery and shipping</Link>.
           </li>
-          <li>Payments are processed securely by Paystack. Your payment fees, if shown at checkout, are part of the amount you pay.</li>
+          <li>
+            Delivery times: pre-order items usually take {policies.preorderTime} to arrive in Nigeria after payment.
+            Readily available items are delivered within {policies.readyLagosTime} within Lagos and within{" "}
+            {policies.readyOutsideLagosTime} outside Lagos.
+          </li>
+          <li>Payments are processed securely by our payment partner. Your payment fees, if shown at checkout, are part of the amount you pay.</li>
           <li>An order is confirmed once your payment has been verified.</li>
         </ul>
       </PolicySection>

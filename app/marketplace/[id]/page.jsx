@@ -6,6 +6,7 @@ import ProductGallery from "@/components/store/ProductGallery";
 import AddToCart from "@/components/store/AddToCart";
 import { getCategories, getProduct } from "@/lib/server/catalog";
 import { getMinQty } from "@/lib/utils/product";
+import { policies } from "@/lib/config/policies";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -58,6 +59,17 @@ export default async function ProductPage({ params }) {
             You pay for your items in Naira. Shipping is included in the price. A separate waybill fee is paid after
             your order arrives in Nigeria.
           </p>
+          <ul className="mt-3 space-y-1 text-sm text-muted">
+            <li>
+              <strong className="font-medium text-foreground">Pre-order items:</strong> {policies.preorderTime} to arrive in Nigeria after payment
+            </li>
+            <li>
+              <strong className="font-medium text-foreground">Ready items within Lagos:</strong> {policies.readyLagosTime}
+            </li>
+            <li>
+              <strong className="font-medium text-foreground">Ready items outside Lagos:</strong> {policies.readyOutsideLagosTime}
+            </li>
+          </ul>
         </div>
       </div>
     </Container>
