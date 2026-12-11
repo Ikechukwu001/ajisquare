@@ -5,6 +5,8 @@ import { ChevronLeft, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/ui/Container";
 import StatusBadge from "@/components/admin/StatusBadge";
 import OrderActions from "@/components/admin/OrderActions";
+import TransferConfirm from "@/components/admin/TransferConfirm";
+import { listOpenTransfers } from "@/lib/server/transfers";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import { getOrderByReference } from "@/lib/server/orders";
 import { formatNaira } from "@/lib/utils/format";
@@ -37,6 +39,15 @@ export default async function AdminOrderPage({ params }) {
   if (!order) notFound();
 
   const { customer = {}, items = [] } = order;
+  const transfers = (await listOpenTransfers(order.reference)).map((t) => ({
+    paymentReference: t.paymentReference,
+    purposeLabel: t.purposeLabel,
+    amountLabel: formatNaira(t.amountKobo / 100),
+    createdLabel: formatWhen(t.createdAt),
+    reportedLabel: t.reportedAt ? formatWhen(t.reportedAt) : "",
+    expiresLabel: t.expiresAt ? formatWhen(t.expiresAt) : "",
+    senderName: t.senderName,
+  }));
   const paymentStatus = order.paymentStatus || "pending";
   const fulfillmentStatus = order.fulfillmentStatus || "pending";
   const feeStatus = order.deliveryFeeStatus || "to_be_confirmed";
@@ -135,26 +146,26 @@ export default async function AdminOrderPage({ params }) {
               {order.depositPaystackReference && (
                 <Detail label="Deposit payment">
                   {formatNaira(order.depositTotal)} on {formatWhen(order.depositPaidAt)}
-                  {"\n"}Paystack ref: {order.depositPaystackReference}
+                  {"\n"}Gateway ref: {order.depositPaystackReference}
                 </Detail>
               )}
               {order.balancePaystackReference && (
                 <Detail label="Balance payment">
                   {formatWhen(order.balancePaidAt)}
-                  {"\n"}Paystack ref: {order.balancePaystackReference}
+                  {"\n"}Gateway ref: {order.balancePaystackReference}
                 </Detail>
               )}
               {order.paystackReference && (
                 <Detail label={partPlan ? "Full payment" : "Items payment"}>
                   {formatWhen(order.fullyPaidAt || order.paidAt)}
-                  {"\n"}Paystack ref: {order.paystackReference}
+                  {"\n"}Gateway ref: {order.paystackReference}
                   {order.paymentChannel ? `\nChannel: ${order.paymentChannel}` : ""}
                 </Detail>
               )}
               {order.shippingPaystackReference && (
                 <Detail label="Waybill fee payment">
                   {formatWhen(order.deliveryFeePaidAt)}
-                  {"\n"}Paystack ref: {order.shippingPaystackReference}
+                  {"\n"}Gateway ref: {order.shippingPaystackReference}
                 </Detail>
               )}
             </dl>
@@ -189,7 +200,8 @@ export default async function AdminOrderPage({ params }) {
           </section>
         </div>
 
-        <aside>
+        <aside className="space-y-6">
+          <TransferConfirm orderReference={order.reference} transfers={transfers} />
           <OrderActions order={actionOrder} />
         </aside>
       </div>

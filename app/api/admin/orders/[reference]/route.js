@@ -6,6 +6,7 @@ import {
   updateDeliveryFee,
   updateFulfillmentStatus,
 } from "@/lib/server/adminOrders";
+import { confirmBankTransfer, rejectBankTransfer } from "@/lib/server/transfers";
 
 export async function PATCH(request, { params }) {
   if (!(await getAdminUser())) {
@@ -26,6 +27,10 @@ export async function PATCH(request, { params }) {
       await updateFulfillmentStatus(reference, body.status);
     } else if (body?.type === "delivery_fee") {
       await updateDeliveryFee(reference, { action: body.action, amount: body.amount });
+    } else if (body?.type === "confirm_transfer") {
+      await confirmBankTransfer(reference, body.paymentReference);
+    } else if (body?.type === "reject_transfer") {
+      await rejectBankTransfer(reference, body.paymentReference);
     } else if (body?.type === "attention") {
       await clearOrderAttention(reference);
     } else {

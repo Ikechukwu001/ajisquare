@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Payment records:</strong> the payment reference, amount, date, and payment method (such as card
-            or bank transfer). We do not see or store your card number or PIN. Payments are handled by Paystack.
+            or bank transfer). We do not see or store your card number or PIN. Payments are handled by our payment partner.
           </li>
           <li>
             <strong>Messages:</strong> anything you send us through WhatsApp, phone, or email.
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       <PolicySection title="Who we share it with">
         <p>We only share what is needed to run the service:</p>
         <ul>
-          <li>Paystack, to take and confirm your payment.</li>
+          <li>Our payment partner, to take and confirm your payment.</li>
           <li>Google Firebase, which stores our order and product records.</li>
           <li>Vercel, which hosts this website.</li>
           <li>Delivery partners, who receive your name, phone number, and address so they can deliver to you.</li>

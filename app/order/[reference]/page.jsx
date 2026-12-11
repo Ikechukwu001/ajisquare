@@ -7,6 +7,11 @@ import RememberOrder from "@/components/orders/RememberOrder";
 import PayNowButton from "@/components/orders/PayNowButton";
 import ClearCartIfPaid from "@/components/orders/ClearCartIfPaid";
 import { getOrderByReference } from "@/lib/server/orders";
+import { getLatestOpenTransfer } from "@/lib/server/transfers";
+import PaymentProcessing from "@/components/orders/PaymentProcessing";
+import AutoRefresh from "@/components/orders/AutoRefresh";
+import Link from "next/link";
+import { GATEWAY } from "@/lib/server/gateway";
 import { formatNaira } from "@/lib/utils/format";
 import { amountPaidOf, balanceDueOf, hasPaidSomething, isPartPlan } from "@/lib/utils/orderPayment";
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/lib/utils/orderStatus";
@@ -27,17 +32,35 @@ function waybillText(order) {
   return "To be confirmed";
 }
 
+function formatTime(ms) {
+  if (!ms) return "";
+  return new Date(ms).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
+}
+
 function formatWhen(ms) {
   if (!ms) return "";
   return new Date(ms).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" });
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function OrderPage({ params }) {
   const { reference } = await params;
+  // The newest bank transfer on this order that is still waiting (this also closes any whose time ran out)
+  const openTransfer = GATEWAY === "manual" ? await getLatestOpenTransfer(reference) : null;
   const order = await getOrderByReference(reference);
   if (!order) notFound();
 
   const { customer, items } = order;
+  const transferReportedAt = Number(order.transferReportedAt) || 0;
+  const processing = transferReportedAt > 0 && order.fulfillmentStatus !== "cancelled";
+  const resume = !processing && Boolean(openTransfer) && !openTransfer.reportedAt && order.fulfillmentStatus !== "cancelled";
+  const receiptHref = whatsappLink(
+    siteConfig.bankTransfer?.whatsapp || siteConfig.contact.whatsapp,
+    `Hello ${siteConfig.name}, I have made a bank transfer.\n\nOrder code: ${order.reference}\n${
+      order.transferReportedKobo ? `Amount: ${formatNaira(order.transferReportedKobo / 100)}\n` : ""
+    }\nMy payment receipt is attached.`
+  );
   const feeStatus = order.deliveryFeeStatus || "to_be_confirmed";
   const paymentStatus = order.paymentStatus || "pending";
   const cancelled = order.fulfillmentStatus === "cancelled";
@@ -76,13 +99,50 @@ export default async function OrderPage({ params }) {
         <span className="border border-border bg-white px-3 py-1.5">
           Payment: <strong>{PAYMENT_LABELS[paymentStatus] || paymentStatus}</strong>
         </span>
+        {transferReportedAt ? (
+          <span className="border border-gold bg-white px-3 py-1.5">
+            Transfer: <strong>Awaiting verification</strong>
+          </span>
+        ) : null}
         <span className="border border-border bg-white px-3 py-1.5">
           Delivery: <strong>{FULFILLMENT_LABELS[order.fulfillmentStatus || "pending"]}</strong>
         </span>
       </div>
 
+      {/* Phase 1: the customer says they paid, we are confirming. */}
+      {processing && (
+        <>
+          <AutoRefresh seconds={15} />
+          <PaymentProcessing
+            amountLabel={order.transferReportedKobo ? formatNaira(order.transferReportedKobo / 100) : ""}
+            reportedLabel={formatWhen(transferReportedAt)}
+            whatsappHref={receiptHref}
+          />
+        </>
+      )}
+
+      {/* A payment page is open and the time has not run out */}
+      {resume && (
+        <section className="mt-8 border border-gold bg-white p-5">
+          <h2 className="font-serif text-xl">Complete your payment</h2>
+          <p className="mt-2 text-sm text-muted">
+            You started a bank transfer of{" "}
+            <strong className="text-foreground">{formatNaira(openTransfer.amountKobo / 100)}</strong> (
+            {openTransfer.purposeLabel.toLowerCase()}). It is held for you until{" "}
+            <strong className="text-foreground">{formatTime(openTransfer.expiresAt)}</strong>. After that the payment
+            closes{openTransfer.firstPayment ? " and this order is cancelled" : ""}.
+          </p>
+          <Link
+            href={`/pay/${openTransfer.paymentReference}`}
+            className="mt-4 inline-block bg-foreground px-8 py-4 text-sm uppercase tracking-wider text-white hover:bg-accent"
+          >
+            Go to payment page
+          </Link>
+        </section>
+      )}
+
       {/* Payment for the items */}
-      {partPaid && !cancelled ? (
+      {processing || resume ? null : partPaid && !cancelled ? (
         <section className="mt-8 border border-blue-300 bg-blue-50 p-5 text-sm text-blue-900">
           <p className="font-medium">
             Deposit of {formatNaira(amountPaid)} received{order.paidAt ? ` on ${formatWhen(order.paidAt)}` : ""}.
@@ -105,7 +165,9 @@ export default async function OrderPage({ params }) {
         </section>
       ) : cancelled ? (
         <section className="mt-8 border border-border bg-white p-5 text-sm text-muted">
-          This order was cancelled, so it can't be paid for.
+          {order.cancelledReason === "payment_window_expired"
+            ? "This order was cancelled because the payment wasn't made before the time ran out. You're welcome to place the order again whenever you're ready."
+            : "This order was cancelled, so it can't be paid for."}
         </section>
       ) : (
         <section className="mt-8 border border-border bg-white p-5">
@@ -159,7 +221,7 @@ export default async function OrderPage({ params }) {
       )}
 
       {/* Waybill fee payment */}
-      {shippingPayable && (
+      {shippingPayable && !processing && !resume && (
         <section className="mt-6 border border-gold bg-white p-5">
           <h2 className="font-serif text-xl">Pay your waybill fee</h2>
           <p className="mt-3 text-sm text-muted">

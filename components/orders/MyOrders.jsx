@@ -115,6 +115,11 @@ export default function MyOrders() {
                 {FULFILLMENT_LABELS[o.fulfillmentStatus] || o.fulfillmentStatus}
               </StatusBadge>
             </div>
+            {o.transferReported && (
+              <p className="mt-2 border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-900">
+                Transfer reported. Awaiting verification by our team.
+              </p>
+            )}
             {balanceText(o) && <p className="mt-2 text-xs font-medium text-blue-800">{balanceText(o)}</p>}
             <p className="mt-2 text-xs text-muted">{feeText(o)}</p>
           </Link>

@@ -132,7 +132,7 @@ function FulfillmentPanel({ order }) {
           {order.stockDeducted
             ? "Cancelling returns the items to stock. "
             : ""}
-          This site doesn't send refunds: refund the customer from the Paystack dashboard
+          This site doesn't send refunds: refund the customer from your payment gateway's dashboard or your bank
           {fullyPaid ? "" : ` (${formatNaira(order.amountPaid)} has been paid so far)`}. An order that has been paid
           for, even just the deposit, can't be reopened once it is cancelled.
         </p>

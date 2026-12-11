@@ -70,7 +70,7 @@ export default function PayNowButton({ reference, totalLabel, purpose = "items",
 
       {showNote && (
         <p className="mt-3 text-xs text-muted">
-          You'll be taken to Paystack to pay securely in Naira. We never see your card details.
+          You'll be taken to a secure page to complete your payment in Naira.
         </p>
       )}
 

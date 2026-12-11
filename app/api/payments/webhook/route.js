@@ -6,6 +6,7 @@ import { notifyOrderPaid } from "@/lib/server/notifications";
 export async function POST(request) {
   // The signature is calculated over the raw body, so read it as text first
   const rawBody = await request.text();
+
   const signature = request.headers.get("x-paystack-signature");
 
   if (!isValidWebhookSignature(rawBody, signature)) {
