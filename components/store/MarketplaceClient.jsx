@@ -52,7 +52,7 @@ export default function MarketplaceClient({ products, categories, initialCategor
     if (sort === "price-asc") sorted.sort((a, b) => lowestPrice(a) - lowestPrice(b));
     else if (sort === "price-desc") sorted.sort((a, b) => lowestPrice(b) - lowestPrice(a));
     else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else sorted.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+    // Default order: keep the order the server sent (mannequins first, then newest)
     return sorted;
   }, [products, category, availability, query, sort]);
 

@@ -13,7 +13,7 @@ export default async function MarketplacePage({ searchParams }) {
   let failed = false;
 
   try {
-    [categories, products] = await Promise.all([getCategories(), getProducts()]);
+    [categories, products] = await Promise.all([getCategories(), getProducts({ mannequinsFirst: true })]);
   } catch (err) {
     console.error("Marketplace data error:", err.message);
     failed = true;
